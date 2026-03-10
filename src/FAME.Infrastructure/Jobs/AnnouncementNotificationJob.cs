@@ -1,3 +1,4 @@
+using FAME.Infrastructure.Notifications;
 using FAME.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,13 +13,16 @@ namespace FAME.Infrastructure.Jobs;
 public sealed partial class AnnouncementNotificationJob
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly INotificationPusher _pusher;
     private readonly ILogger<AnnouncementNotificationJob> _logger;
 
     public AnnouncementNotificationJob(
         IServiceScopeFactory scopeFactory,
+        INotificationPusher pusher,
         ILogger<AnnouncementNotificationJob> logger)
     {
         _scopeFactory = scopeFactory;
+        _pusher = pusher;
         _logger = logger;
     }
 
@@ -29,7 +33,6 @@ public sealed partial class AnnouncementNotificationJob
 
         var message = content.Length > 200 ? content[..200] + "..." : content;
         var now = DateTime.UtcNow;
-        var id = Guid.NewGuid();
 
         // Bulk-insert notifications for all confirmed, non-locked users using raw SQL
         var count = await db.Database.ExecuteSqlInterpolatedAsync(
@@ -40,6 +43,12 @@ public sealed partial class AnnouncementNotificationJob
             WHERE u."EmailConfirmed" = true
               AND (u."LockoutEnd" IS NULL OR u."LockoutEnd" <= {now})
             """);
+
+        // Push real-time notification to all connected clients
+        await _pusher.PushToAllAsync(new NotificationPayload(
+            Guid.NewGuid(), title, message,
+            "Announcement", $"/announcements/{announcementId}",
+            now));
 
         LogNotificationsSent(count, announcementId);
     }

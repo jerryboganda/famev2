@@ -1,4 +1,7 @@
 using FAME.Api;
+using FAME.Api.Hubs;
+using FAME.Api.Services;
+using FAME.Infrastructure.Notifications;
 using FAME.Infrastructure;
 using FAME.Infrastructure.Jobs;
 using FAME.Infrastructure.Logging;
@@ -114,6 +117,11 @@ try
     });
 
     // --- Health Checks ---
+    // --- SignalR for real-time notifications ---
+    builder.Services.AddSignalR();
+    builder.Services.AddSingleton<INotificationPusher, SignalRNotificationPusher>();
+
+    // --- Health Checks ---
     builder.Services.AddHealthChecks()
         .AddNpgSql(builder.Configuration.GetConnectionString("DefaultConnection")!)
         .AddRedis(builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379");
@@ -170,6 +178,9 @@ try
 
     // --- Health endpoint ---
     app.MapHealthChecks("/health");
+
+    // --- SignalR hubs ---
+    app.MapHub<NotificationHub>("/hubs/notifications");
 
     // --- API info endpoint ---
     app.MapGet("/", () => Results.Ok(new

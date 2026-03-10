@@ -4,12 +4,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/auth-store";
 import { cn } from "@/lib/utils";
+import { NotificationBell } from "@/components/ui/notification-bell";
+import { useSignalRNotifications } from "@/hooks/use-signalr";
 
 const sidebarLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
   { href: "/dashboard/my-exams", label: "My Exams", icon: FileTextIcon },
   { href: "/dashboard/my-courses", label: "My Courses", icon: BookOpenIcon },
   { href: "/exams", label: "Exam Catalog", icon: GraduationCapIcon },
+  { href: "/notifications", label: "Notifications", icon: BellNavIcon },
   { href: "/profile", label: "Profile", icon: UserIcon },
 ];
 
@@ -18,6 +21,7 @@ export default function StudentLayout({
 }: {
   children: React.ReactNode;
 }) {
+  useSignalRNotifications();
   const pathname = usePathname();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
@@ -103,6 +107,7 @@ export default function StudentLayout({
           </div>
           <div className="hidden lg:block" />
           <div className="flex items-center gap-4">
+            <NotificationBell />
             <span className="text-sm text-gray-600">
               {user?.firstName ?? ""}
             </span>
@@ -120,6 +125,14 @@ export default function StudentLayout({
 }
 
 /* ─── Inline SVG Icons ────────────────────────────────── */
+
+function BellNavIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+    </svg>
+  );
+}
 
 function LayoutDashboardIcon({ className }: { className?: string }) {
   return (
