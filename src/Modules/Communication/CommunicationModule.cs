@@ -1,3 +1,8 @@
+using FAME.Modules.Communication.Endpoints;
+using FAME.SharedKernel.Domain;
+using FluentValidation;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,9 +18,24 @@ public static class CommunicationModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register module-specific services here
-        // services.AddScoped<ISomeService, SomeService>();
+        // Register this module's assembly for EF Core configuration discovery
+        services.AddSingleton(new ModuleAssemblyMarker(typeof(CommunicationModule).Assembly));
+
+        // FluentValidation validators from this assembly
+        services.AddValidatorsFromAssembly(typeof(CommunicationModule).Assembly);
 
         return services;
+    }
+
+    /// <summary>
+    /// Maps Communication module Minimal API endpoints.
+    /// Called from Program.cs after app.Build().
+    /// </summary>
+    public static IEndpointRouteBuilder MapCommunicationEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapNotificationEndpoints();
+        app.MapAnnouncementEndpoints();
+        app.MapTicketEndpoints();
+        return app;
     }
 }

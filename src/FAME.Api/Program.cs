@@ -133,6 +133,8 @@ try
     app.MapCatalogEndpoints();
     app.MapAssessmentEndpoints();
     app.MapEnrollmentEndpoints();
+    app.MapPaymentEndpoints();
+    app.MapCommunicationEndpoints();
 
     // --- Health endpoint ---
     app.MapHealthChecks("/health");
