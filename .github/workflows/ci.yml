@@ -8,9 +8,13 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, master, develop]
   pull_request:
-    branches: [main]
+    branches: [main, master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   DOTNET_VERSION: '10.0.x'
@@ -120,3 +124,11 @@ jobs:
 
       - name: Build API Docker image
         run: docker build -f src/FAME.Api/Dockerfile -t fame-api:ci .
+
+      - name: Build Web Docker image
+        run: docker build -f packages/web/Dockerfile -t fame-web:ci .
+
+      - name: Verify images
+        run: |
+          docker images fame-api:ci
+          docker images fame-web:ci

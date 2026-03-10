@@ -46,15 +46,42 @@ API runs at `http://localhost:5000`. Swagger at `http://localhost:5000/swagger`.
 
 ```bash
 cd packages/web
+cp .env.example .env.local    # Already configured for localhost
 npm install
 npm run dev
 ```
 
 Frontend runs at `http://localhost:3000`.
 
-### 4. View logs
+### 4. Seed Development Data (optional)
+
+```bash
+cd tools/FAME.Seeder
+dotnet run
+```
+
+Seeds 10 exam tracks, 20 courses, 200 MCQs, 20 exams, demo users, subscription plans, and content.
+
+**Demo credentials:**
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@firstaidmadeeasy.com.pk | Admin@Fame2026! |
+| Instructor | instructor@demo.fame.pk | Instructor@2026! |
+| Student | fatima@demo.fame.pk | Student@2026! |
+
+### 5. View logs
 
 Open Seq at `http://localhost:5341`.
+
+**Infrastructure services:**
+| Service | Port | URL |
+|---------|------|-----|
+| PostgreSQL | 5432 | — |
+| Redis | 6379 | — |
+| Meilisearch | 7700 | http://localhost:7700 |
+| Seq (logs) | 5341 | http://localhost:5341 |
+| MailHog SMTP | 1025 | — |
+| MailHog UI | 8025 | http://localhost:8025 |
 
 ## Project Structure
 
@@ -116,14 +143,23 @@ Module/
 ## Development
 
 ```bash
-# Build entire solution
+# Build entire solution (18 projects)
 dotnet build FAME.slnx
 
 # Run all tests
 dotnet test FAME.slnx
 
-# Run specific test project
+# Run unit tests (75 tests across SharedKernel, Catalog, Assessment, Enrollment, Payment)
 dotnet test tests/FAME.UnitTests
+
+# Run architecture tests (module boundary + naming conventions)
+dotnet test tests/FAME.ArchitectureTests
+
+# Run integration tests (requires Docker for Testcontainers)
+dotnet test tests/FAME.IntegrationTests
+
+# Frontend type check + lint
+cd packages/web && npm run type-check && npm run lint
 
 # Full Docker stack
 docker compose up -d

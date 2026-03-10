@@ -104,6 +104,31 @@ services:
       retries: 5
       start_period: 30s
 
+  # --- Next.js Web ---
+  web:
+    build:
+      context: .
+      dockerfile: packages/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:5000
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    container_name: fame-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # --- MailHog (local email testing) ---
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: fame-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"    # SMTP
+      - "8025:8025"    # Web UI
+
 volumes:
   postgres-data:
   redis-data:
