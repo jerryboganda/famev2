@@ -1,22 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { catalogApi, type CourseListItem } from "@/lib/catalog-api";
+import { useCourses } from "@/hooks/use-catalog";
 import { PageHeader } from "@/components/ui/page-header";
 import { DataTable } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 
 export default function AdminCoursesPage() {
-  const [courses, setCourses] = useState<CourseListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    catalogApi
-      .listCourses({ pageSize: 100 })
-      .then((data) => setCourses(data.items))
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, []);
+  const { data, isLoading } = useCourses({ pageSize: 100 });
+  const courses = data?.items ?? [];
 
   return (
     <div className="space-y-6">

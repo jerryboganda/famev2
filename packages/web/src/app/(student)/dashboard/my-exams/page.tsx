@@ -1,28 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { assessmentApi, type AttemptListItem } from "@/lib/assessment-api";
-import { useAuthStore } from "@/lib/auth-store";
+import { useMyAttempts } from "@/hooks/use-assessment";
 
 export default function MyExamsPage() {
-  const router = useRouter();
-  const { user } = useAuthStore();
-  const [attempts, setAttempts] = useState<AttemptListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    if (!user) {
-      router.replace("/login");
-      return;
-    }
-    assessmentApi
-      .listMyAttempts()
-      .then(setAttempts)
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, [user, router]);
+  const { data: attempts = [], isLoading } = useMyAttempts();
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString("en-US", {

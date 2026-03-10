@@ -1,46 +1,26 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { adminApi, type UserSummary } from "@/lib/admin-api";
+import { useState } from "react";
+import { useAdminUsers, useLockUser, useUnlockUser } from "@/hooks/use-admin";
 import { PageHeader } from "@/components/ui/page-header";
 import { DataTable } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<UserSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
-
-  const loadUsers = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const data = await adminApi.listUsers({
-        search: search || undefined,
-      });
-      setUsers(data);
-    } catch {
-      // ignore
-    } finally {
-      setIsLoading(false);
-    }
-  }, [search]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      loadUsers();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [loadUsers]);
+  const { data: users = [], isLoading } = useAdminUsers({
+    search: search || undefined,
+  });
+  const lockUser = useLockUser();
+  const unlockUser = useUnlockUser();
 
   const handleLock = async (userId: string) => {
-    await adminApi.lockUser(userId);
-    loadUsers();
+    lockUser.mutate(userId);
   };
 
   const handleUnlock = async (userId: string) => {
-    await adminApi.unlockUser(userId);
-    loadUsers();
+    unlockUser.mutate(userId);
   };
 
   return (

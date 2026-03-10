@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { assessmentApi, type ExamDetail, type ExamType } from "@/lib/assessment-api";
+import { useState } from "react";
+import type { ExamType } from "@/lib/assessment-api";
+import { useExamBySlug, useStartExam } from "@/hooks/use-assessment";
 import { useAuthStore } from "@/lib/auth-store";
 
 const EXAM_TYPE_LABELS: Record<ExamType, string> = {
@@ -18,20 +19,10 @@ export default function ExamDetailPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
   const { user } = useAuthStore();
-  const [exam, setExam] = useState<ExamDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: exam, isLoading, isError } = useExamBySlug(params.slug);
+  const startExam = useStartExam();
   const [isStarting, setIsStarting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!params.slug) return;
-    setIsLoading(true);
-    assessmentApi
-      .getExamBySlug(params.slug)
-      .then(setExam)
-      .catch(() => setError("Exam not found."))
-      .finally(() => setIsLoading(false));
-  }, [params.slug]);
+  const error = isError ? "Exam not found." : null;
 
   const handleStartExam = async () => {
     if (!exam) return;
@@ -41,7 +32,7 @@ export default function ExamDetailPage() {
     }
     setIsStarting(true);
     try {
-      const session = await assessmentApi.startExam(exam.id);
+      const session = await startExam.mutateAsync(exam.id);
       // Cache session for the take-exam page
       sessionStorage.setItem(
         `exam_session_${session.attemptId}`,
@@ -50,8 +41,8 @@ export default function ExamDetailPage() {
       router.push(`/exams/take/${session.attemptId}`);
     } catch (err: unknown) {
       const apiErr = err as { message?: string };
-      setError(apiErr.message || "Failed to start exam.");
       setIsStarting(false);
+      console.error(apiErr.message || "Failed to start exam.");
     }
   };
 

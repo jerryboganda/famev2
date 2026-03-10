@@ -1,27 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/auth-store";
+import { useMyEnrollments, useMyProgress } from "@/hooks/use-enrollment";
+import { useMyAttempts } from "@/hooks/use-assessment";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { user, fetchMe, isLoading } = useAuthStore();
+  const { user, isLoading: authLoading } = useAuthStore();
+  const { data: enrollments } = useMyEnrollments();
+  const { data: progress } = useMyProgress();
+  const { data: attempts } = useMyAttempts();
 
-  useEffect(() => {
-    const token = localStorage.getItem("fame_access_token");
-    if (!token) {
-      router.replace("/login");
-      return;
-    }
-    if (!user) {
-      fetchMe();
-    }
-  }, [user, fetchMe, router]);
-
-  if (isLoading || !user) {
+  if (authLoading || !user) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -32,6 +25,16 @@ export default function DashboardPage() {
     );
   }
 
+  const activeEnrollments = enrollments?.filter((e) => e.isActiveNow).length ?? 0;
+  const completedExams = attempts?.filter((a) => a.status === "Submitted").length ?? 0;
+  const totalMcqsAnswered = attempts?.reduce(
+    (sum, a) => sum + a.correctCount + a.incorrectCount,
+    0
+  ) ?? 0;
+  const totalStudyHours = Math.round(
+    (progress?.reduce((sum, p) => sum + p.totalTimeSeconds, 0) ?? 0) / 3600
+  );
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -39,12 +42,28 @@ export default function DashboardPage() {
         description="Here's an overview of your learning progress."
       />
 
-      {/* Stats cards */}
+      {/* Stats cards — wired to real data */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Enrolled Courses" value="0" icon={<span className="text-2xl">📚</span>} />
-        <StatCard label="Completed Exams" value="0" icon={<span className="text-2xl">✅</span>} />
-        <StatCard label="Practice MCQs" value="0" icon={<span className="text-2xl">📝</span>} />
-        <StatCard label="Study Hours" value="0h" icon={<span className="text-2xl">⏱️</span>} />
+        <StatCard
+          label="Enrolled Courses"
+          value={String(activeEnrollments)}
+          icon={<span className="text-2xl">📚</span>}
+        />
+        <StatCard
+          label="Completed Exams"
+          value={String(completedExams)}
+          icon={<span className="text-2xl">✅</span>}
+        />
+        <StatCard
+          label="Practice MCQs"
+          value={String(totalMcqsAnswered)}
+          icon={<span className="text-2xl">📝</span>}
+        />
+        <StatCard
+          label="Study Hours"
+          value={`${totalStudyHours}h`}
+          icon={<span className="text-2xl">⏱️</span>}
+        />
       </div>
 
       {/* Quick actions */}

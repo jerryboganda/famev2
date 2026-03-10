@@ -1,11 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  ambassadorApi,
-  type ReferralCode,
-  type Commission,
-} from "@/lib/ambassador-api";
+import { useMyReferralCodes, useMyCommissions } from "@/hooks/use-ambassador";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable } from "@/components/ui/data-table";
@@ -13,21 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export default function AmbassadorDashboardPage() {
-  const [codes, setCodes] = useState<ReferralCode[]>([]);
-  const [commissions, setCommissions] = useState<Commission[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    Promise.allSettled([
-      ambassadorApi.listMyCodes(),
-      ambassadorApi.listMyCommissions(),
-    ]).then(([codesResult, commissionsResult]) => {
-      if (codesResult.status === "fulfilled") setCodes(codesResult.value);
-      if (commissionsResult.status === "fulfilled")
-        setCommissions(commissionsResult.value);
-      setIsLoading(false);
-    });
-  }, []);
+  const { data: codes = [], isLoading: codesLoading } = useMyReferralCodes();
+  const { data: commissions = [], isLoading: commissionsLoading } = useMyCommissions();
+  const isLoading = codesLoading || commissionsLoading;
 
   if (isLoading) {
     return (

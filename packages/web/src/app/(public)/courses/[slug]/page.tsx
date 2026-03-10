@@ -1,32 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { catalogApi, type CourseDetail } from "@/lib/catalog-api";
+import { useCourseBySlug } from "@/hooks/use-catalog";
 
 export default function CourseDetailPage() {
   const params = useParams<{ slug: string }>();
-  const [course, setCourse] = useState<CourseDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: course, isLoading, isError } = useCourseBySlug(params.slug);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
+  const error = isError ? "Course not found." : null;
 
   useEffect(() => {
-    if (!params.slug) return;
-    setIsLoading(true);
-    catalogApi
-      .getCourseBySlug(params.slug)
-      .then((data) => {
-        setCourse(data);
-        // Expand first section by default
-        if (data.sections.length > 0) {
-          setExpandedSections(new Set([data.sections[0].id]));
-        }
-      })
-      .catch(() => setError("Course not found."))
-      .finally(() => setIsLoading(false));
-  }, [params.slug]);
+    if (course && course.sections.length > 0) {
+      setExpandedSections(new Set([course.sections[0].id]));
+    }
+  }, [course]);
 
   const toggleSection = (id: string) => {
     setExpandedSections((prev) => {

@@ -1,33 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { catalogApi, type ExamTrack, type CourseListItem, type PagedList } from "@/lib/catalog-api";
+import { useState } from "react";
+import { useExamTracks, useCourses } from "@/hooks/use-catalog";
+import type { CourseListItem } from "@/lib/catalog-api";
 
 export default function CoursesPage() {
-  const [tracks, setTracks] = useState<ExamTrack[]>([]);
-  const [courses, setCourses] = useState<PagedList<CourseListItem> | null>(null);
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    catalogApi.listExamTracks().then(setTracks).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    setIsLoading(true);
-    catalogApi
-      .listCourses({
-        examTrackId: selectedTrack ?? undefined,
-        status: "Published",
-        search: search || undefined,
-        pageSize: 20,
-      })
-      .then(setCourses)
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, [selectedTrack, search]);
+  const { data: tracks = [] } = useExamTracks();
+  const { data: courses, isLoading } = useCourses({
+    examTrackId: selectedTrack ?? undefined,
+    status: "Published",
+    search: search || undefined,
+    pageSize: 20,
+  });
 
   return (
     <div className="min-h-screen bg-gray-50">

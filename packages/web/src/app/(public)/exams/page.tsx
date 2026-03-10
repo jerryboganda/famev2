@@ -1,14 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import {
-  assessmentApi,
-  type ExamListItem,
-  type ExamType,
-  type PagedList,
-} from "@/lib/assessment-api";
-import { catalogApi, type ExamTrack } from "@/lib/catalog-api";
+import { useState } from "react";
+import type { ExamType } from "@/lib/assessment-api";
+import { useExamTracks } from "@/hooks/use-catalog";
+import { useExams } from "@/hooks/use-assessment";
 
 const EXAM_TYPE_LABELS: Record<ExamType, string> = {
   Practice: "Practice",
@@ -27,31 +23,18 @@ const TYPE_COLORS: Record<ExamType, string> = {
 };
 
 export default function ExamsPage() {
-  const [tracks, setTracks] = useState<ExamTrack[]>([]);
-  const [exams, setExams] = useState<PagedList<ExamListItem> | null>(null);
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<ExamType | null>(null);
   const [search, setSearch] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    catalogApi.listExamTracks().then(setTracks).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    setIsLoading(true);
-    assessmentApi
-      .listExams({
-        examTrackId: selectedTrack ?? undefined,
-        status: "Published",
-        type: selectedType ?? undefined,
-        search: search || undefined,
-        pageSize: 24,
-      })
-      .then(setExams)
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, [selectedTrack, selectedType, search]);
+  const { data: tracks = [] } = useExamTracks();
+  const { data: exams, isLoading } = useExams({
+    examTrackId: selectedTrack ?? undefined,
+    status: "Published",
+    type: selectedType ?? undefined,
+    search: search || undefined,
+    pageSize: 24,
+  });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -227,37 +210,12 @@ export default function ExamsPage() {
           </div>
         )}
 
-        {/* Load more */}
-        {exams?.hasNextPage && (
+        {/* Pagination info */}
+        {exams && exams.items.length > 0 && (
           <div className="mt-8 flex justify-center">
-            <button
-              onClick={() => {
-                if (exams.nextCursor) {
-                  assessmentApi
-                    .listExams({
-                      examTrackId: selectedTrack ?? undefined,
-                      status: "Published",
-                      type: selectedType ?? undefined,
-                      search: search || undefined,
-                      pageSize: 24,
-                      after: exams.nextCursor,
-                    })
-                    .then((more) =>
-                      setExams((prev) =>
-                        prev
-                          ? {
-                              ...more,
-                              items: [...prev.items, ...more.items],
-                            }
-                          : more
-                      )
-                    );
-                }
-              }}
-              className="rounded-lg border border-gray-300 px-6 py-2 text-sm font-medium text-gray-700 hover:border-teal-500 hover:text-teal-700"
-            >
-              Load More
-            </button>
+            <p className="text-sm text-gray-500">
+              Showing {exams.items.length} exams
+            </p>
           </div>
         )}
       </main>

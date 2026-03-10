@@ -1,24 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { enrollmentApi, type Enrollment } from "@/lib/enrollment-api";
+import { useMyEnrollments } from "@/hooks/use-enrollment";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export default function StudentCoursesPage() {
-  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    enrollmentApi
-      .listMyEnrollments()
-      .then(setEnrollments)
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, []);
+  const { data: enrollments = [], isLoading } = useMyEnrollments();
 
   if (isLoading) {
     return (

@@ -1,21 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { adminApi, type DashboardStats } from "@/lib/admin-api";
+import { useDashboardStats } from "@/hooks/use-admin";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 
 export default function AdminDashboardPage() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    adminApi
-      .getDashboardStats()
-      .then(setStats)
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, []);
+  const { data: stats, isLoading } = useDashboardStats();
 
   if (isLoading) {
     return (

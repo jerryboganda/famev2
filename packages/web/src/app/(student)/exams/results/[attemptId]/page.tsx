@@ -2,23 +2,14 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { assessmentApi, type AttemptDetail, type AttemptAnswer } from "@/lib/assessment-api";
+import { useState } from "react";
+import { useAttempt } from "@/hooks/use-assessment";
+import type { AttemptAnswer } from "@/lib/assessment-api";
 
 export default function ExamResultsPage() {
   const params = useParams<{ attemptId: string }>();
-  const [attempt, setAttempt] = useState<AttemptDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: attempt, isLoading } = useAttempt(params.attemptId);
   const [reviewIndex, setReviewIndex] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!params.attemptId) return;
-    assessmentApi
-      .getAttempt(params.attemptId)
-      .then(setAttempt)
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, [params.attemptId]);
 
   if (isLoading) {
     return (
