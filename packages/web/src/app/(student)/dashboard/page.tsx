@@ -6,13 +6,15 @@ import { useMyEnrollments, useMyProgress } from "@/hooks/use-enrollment";
 import { useMyAttempts } from "@/hooks/use-assessment";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
+import { StatsSkeleton } from "@/components/ui/loading-skeletons";
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuthStore();
-  const { data: enrollments } = useMyEnrollments();
-  const { data: progress } = useMyProgress();
-  const { data: attempts } = useMyAttempts();
+  const { data: enrollments, isLoading: enrollLoading } = useMyEnrollments();
+  const { data: progress, isLoading: progressLoading } = useMyProgress();
+  const { data: attempts, isLoading: attemptsLoading } = useMyAttempts();
+  const statsLoading = enrollLoading || progressLoading || attemptsLoading;
 
   if (authLoading || !user) {
     return (
@@ -43,28 +45,32 @@ export default function DashboardPage() {
       />
 
       {/* Stats cards — wired to real data */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Enrolled Courses"
-          value={String(activeEnrollments)}
-          icon={<span className="text-2xl">📚</span>}
-        />
-        <StatCard
-          label="Completed Exams"
-          value={String(completedExams)}
-          icon={<span className="text-2xl">✅</span>}
-        />
-        <StatCard
-          label="Practice MCQs"
-          value={String(totalMcqsAnswered)}
-          icon={<span className="text-2xl">📝</span>}
-        />
-        <StatCard
-          label="Study Hours"
-          value={`${totalStudyHours}h`}
-          icon={<span className="text-2xl">⏱️</span>}
-        />
-      </div>
+      {statsLoading ? (
+        <StatsSkeleton />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            label="Enrolled Courses"
+            value={String(activeEnrollments)}
+            icon={<span className="text-2xl">📚</span>}
+          />
+          <StatCard
+            label="Completed Exams"
+            value={String(completedExams)}
+            icon={<span className="text-2xl">✅</span>}
+          />
+          <StatCard
+            label="Practice MCQs"
+            value={String(totalMcqsAnswered)}
+            icon={<span className="text-2xl">📝</span>}
+          />
+          <StatCard
+            label="Study Hours"
+            value={`${totalStudyHours}h`}
+            icon={<span className="text-2xl">⏱️</span>}
+          />
+        </div>
+      )}
 
       {/* Quick actions */}
       <div>

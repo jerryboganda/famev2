@@ -1,4 +1,5 @@
 using FAME.Infrastructure.Persistence;
+using FAME.Infrastructure.Jobs;
 using FAME.Modules.Communication.Domain;
 using FAME.SharedKernel.Domain;
 using MediatR;
@@ -123,7 +124,7 @@ internal sealed class UpdateAnnouncementHandler(ApplicationDbContext db)
     }
 }
 
-internal sealed class PublishAnnouncementHandler(ApplicationDbContext db)
+internal sealed class PublishAnnouncementHandler(ApplicationDbContext db, IJobService jobService)
     : IRequestHandler<PublishAnnouncementCommand, Result<AnnouncementDto>>
 {
     public async Task<Result<AnnouncementDto>> Handle(
@@ -137,6 +138,11 @@ internal sealed class PublishAnnouncementHandler(ApplicationDbContext db)
 
         announcement.Publish();
         await db.SaveChangesAsync(ct);
+
+        // Fire-and-forget: create notifications for all active students
+        jobService.Enqueue<AnnouncementNotificationJob>(
+            job => job.NotifyAsync(announcement.Id, announcement.Title, announcement.Content));
+
         return Result<AnnouncementDto>.Success(MapToDto(announcement));
     }
 }

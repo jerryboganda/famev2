@@ -151,7 +151,7 @@ try
     {
         Authorization = app.Environment.IsDevelopment()
             ? [new HangfireDevAuthFilter()]
-            : [],
+            : [new HangfireAdminAuthFilter()],
         DashboardTitle = "FAME v2 — Background Jobs",
     });
 

@@ -159,6 +159,8 @@ public static class InfrastructureExtensions
         services.AddScoped<EnrollmentExpiryJob>();
         services.AddScoped<SearchIndexRebuildJob>();
         services.AddScoped<CacheMaintenanceJob>();
+        services.AddScoped<EmailDispatchJob>();
+        services.AddScoped<AnnouncementNotificationJob>();
 
         // --- Logging ---
         services.AddFameLogging();
