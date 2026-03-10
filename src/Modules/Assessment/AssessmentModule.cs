@@ -1,3 +1,8 @@
+using FAME.Modules.Assessment.Endpoints;
+using FAME.SharedKernel.Domain;
+using FluentValidation;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,9 +18,25 @@ public static class AssessmentModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register module-specific services here
-        // services.AddScoped<ISomeService, SomeService>();
+        // Register this module's assembly for EF Core configuration discovery
+        services.AddSingleton(new ModuleAssemblyMarker(typeof(AssessmentModule).Assembly));
+
+        // FluentValidation validators from this assembly
+        services.AddValidatorsFromAssembly(typeof(AssessmentModule).Assembly);
 
         return services;
+    }
+
+    /// <summary>
+    /// Maps Assessment module Minimal API endpoints.
+    /// Called from Program.cs after app.Build().
+    /// </summary>
+    public static IEndpointRouteBuilder MapAssessmentEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapQuestionBankEndpoints();
+        app.MapQuestionEndpoints();
+        app.MapExamEndpoints();
+        app.MapAttemptEndpoints();
+        return app;
     }
 }

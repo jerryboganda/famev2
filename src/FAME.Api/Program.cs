@@ -131,6 +131,8 @@ try
     // --- Module endpoints ---
     app.MapIdentityEndpoints();
     app.MapCatalogEndpoints();
+    app.MapAssessmentEndpoints();
+    app.MapEnrollmentEndpoints();
 
     // --- Health endpoint ---
     app.MapHealthChecks("/health");
