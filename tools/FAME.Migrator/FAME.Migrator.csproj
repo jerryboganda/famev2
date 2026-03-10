@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>FAME.Migrator</RootNamespace>
+    <!-- Migrator uses Console output + string interpolation without locale -->
+    <NoWarn>$(NoWarn);CA1305</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- V1 source: SQL Server -->
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <!-- V2 target: PostgreSQL -->
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FAME.SharedKernel\FAME.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>
