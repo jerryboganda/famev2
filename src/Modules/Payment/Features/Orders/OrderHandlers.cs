@@ -1,6 +1,7 @@
 #pragma warning disable CA1862 // EF Core translates ToUpperInvariant() to SQL
 using FAME.Infrastructure.Persistence;
 using FAME.Modules.Payment.Domain;
+using FAME.Modules.Payment.Gateways;
 using FAME.SharedKernel.Domain;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -71,6 +72,81 @@ internal sealed class CreateOrderHandler(ApplicationDbContext db)
         o.Gateway.ToString(), o.Status.ToString(),
         o.GatewayTransactionId, o.CouponId, o.DiscountAmount, o.FinalAmount,
         o.PaidAt, o.FailureReason, o.Notes, o.CreatedAt);
+}
+
+// ── Initiate Payment (start gateway flow) ───────────────────
+
+public sealed record InitiatePaymentCommand(Guid OrderId, Guid StudentId, string? ReturnUrl = null)
+    : IRequest<Result<InitiatePaymentResponse>>;
+
+public sealed record InitiatePaymentResponse(
+    string? RedirectUrl,
+    string? ClientSecret,
+    Dictionary<string, string> FormData);
+
+internal sealed class InitiatePaymentHandler(
+    ApplicationDbContext db,
+    IPaymentGatewayFactory gatewayFactory)
+    : IRequestHandler<InitiatePaymentCommand, Result<InitiatePaymentResponse>>
+{
+    public async Task<Result<InitiatePaymentResponse>> Handle(
+        InitiatePaymentCommand command, CancellationToken cancellationToken)
+    {
+        var order = await db.Set<PaymentOrder>()
+            .FirstOrDefaultAsync(o => o.Id == command.OrderId, cancellationToken);
+
+        if (order is null)
+            return Result<InitiatePaymentResponse>.Failure(Error.NotFound("PaymentOrder", command.OrderId));
+
+        if (order.StudentId != command.StudentId)
+            return Result<InitiatePaymentResponse>.Failure(Error.Forbidden("You do not own this order."));
+
+        if (order.Status != OrderStatus.Pending)
+            return Result<InitiatePaymentResponse>.Failure(
+                Error.Validation($"Cannot initiate payment for order with status '{order.Status}'."));
+
+        if (order.Gateway is PaymentGateway.Manual or PaymentGateway.BankTransfer)
+            return Result<InitiatePaymentResponse>.Failure(
+                Error.Validation("Manual/BankTransfer orders do not require gateway initiation."));
+
+        var gateway = gatewayFactory.GetGateway(order.Gateway);
+
+        // Fetch student email/name from Identity
+        var studentInfo = await db.Database
+            .SqlQueryRaw<StudentEmailName>(
+                "SELECT email AS \"Email\", COALESCE(full_name, user_name) AS \"FullName\" FROM users WHERE id = {0}",
+                command.StudentId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var request = new PaymentInitiationRequest
+        {
+            OrderId = order.Id,
+            OrderNumber = order.OrderNumber,
+            Amount = order.FinalAmount,
+            Currency = order.Currency,
+            CustomerEmail = studentInfo?.Email ?? string.Empty,
+            CustomerName = studentInfo?.FullName ?? "Student",
+            Description = $"FAME Subscription — Order {order.OrderNumber}",
+            ReturnUrl = command.ReturnUrl,
+        };
+
+        var result = await gateway.InitiateAsync(request, cancellationToken);
+
+        if (!result.Success)
+            return Result<InitiatePaymentResponse>.Failure(Error.Validation(result.ErrorMessage ?? "Gateway initiation failed."));
+
+        order.MarkProcessing(result.GatewayTransactionId);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return new InitiatePaymentResponse(result.RedirectUrl, result.ClientSecret, result.FormData);
+    }
+}
+
+// Internal helper for raw SQL projection
+internal sealed class StudentEmailName
+{
+    public string Email { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
 }
 
 // ── Confirm Payment (manual or webhook callback) ────────────

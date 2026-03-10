@@ -1,4 +1,5 @@
 using FAME.Modules.Payment.Endpoints;
+using FAME.Modules.Payment.Gateways;
 using FAME.SharedKernel.Domain;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
@@ -24,6 +25,17 @@ public static class PaymentModule
         // FluentValidation validators from this assembly
         services.AddValidatorsFromAssembly(typeof(PaymentModule).Assembly);
 
+        // Payment gateways
+        services.Configure<StripeOptions>(configuration.GetSection(StripeOptions.SectionName));
+        services.Configure<JazzCashOptions>(configuration.GetSection(JazzCashOptions.SectionName));
+        services.Configure<EasypaisaOptions>(configuration.GetSection(EasypaisaOptions.SectionName));
+
+        services.AddSingleton<IPaymentGateway, ManualGateway>();
+        services.AddSingleton<IPaymentGateway, StripeGateway>();
+        services.AddSingleton<IPaymentGateway, JazzCashGateway>();
+        services.AddSingleton<IPaymentGateway, EasypaisaGateway>();
+        services.AddSingleton<IPaymentGatewayFactory, PaymentGatewayFactory>();
+
         return services;
     }
 
@@ -35,6 +47,7 @@ public static class PaymentModule
     {
         app.MapOrderEndpoints();
         app.MapCouponEndpoints();
+        app.MapWebhookEndpoints();
         return app;
     }
 }

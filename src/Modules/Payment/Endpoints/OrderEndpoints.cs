@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using FAME.Modules.Payment.Domain;
+using FAME.Modules.Payment.Features;
 using FAME.Modules.Payment.Features.Orders;
 using FAME.SharedKernel.Domain;
 using MediatR;
@@ -16,13 +17,21 @@ public static class OrderEndpoints
         var group = app.MapGroup("/api/orders").WithTags("Payment Orders");
 
         // Student creates an order
-        group.MapPost("/", async (Features.CreateOrderRequest request, ISender sender, HttpContext ctx) =>
+        group.MapPost("/", async (CreateOrderRequest request, ISender sender, HttpContext ctx) =>
         {
             var studentId = Guid.Parse(ctx.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var result = await sender.Send(new CreateOrderCommand(studentId, request));
             return result.IsSuccess
                 ? Results.Created($"/api/orders/{result.Value.Id}", result.Value)
                 : MapError(result.Error);
+        }).RequireAuthorization();
+
+        // Initiate payment for an order (starts gateway flow)
+        group.MapPost("/{id:guid}/pay", async (Guid id, InitiatePaymentRequest? request, ISender sender, HttpContext ctx) =>
+        {
+            var studentId = Guid.Parse(ctx.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var result = await sender.Send(new InitiatePaymentCommand(id, studentId, request?.ReturnUrl));
+            return result.IsSuccess ? Results.Ok(result.Value) : MapError(result.Error);
         }).RequireAuthorization();
 
         // Get specific order
@@ -53,7 +62,7 @@ public static class OrderEndpoints
 
         // Confirm payment (admin or webhook)
         group.MapPost("/{id:guid}/confirm", async (
-            Guid id, Features.ConfirmPaymentRequest request, ISender sender) =>
+            Guid id, ConfirmPaymentRequest request, ISender sender) =>
         {
             var result = await sender.Send(new ConfirmPaymentCommand(id, request));
             return result.IsSuccess ? Results.Ok(result.Value) : MapError(result.Error);

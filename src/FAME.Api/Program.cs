@@ -134,9 +134,10 @@ try
     {
         options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
         {
-            if (httpContext.Items.TryGetValue("CorrelationId", out var correlationId) && correlationId is not null)
+            if (httpContext.Items.TryGetValue("CorrelationId", out var correlationId)
+                && correlationId is string cid)
             {
-                diagnosticContext.Set("CorrelationId", correlationId);
+                diagnosticContext.Set("CorrelationId", cid);
             }
         };
     });

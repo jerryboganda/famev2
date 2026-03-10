@@ -31,6 +31,9 @@ public sealed record ConfirmPaymentRequest(
     string? GatewayTransactionId = null,
     string? GatewayResponse = null);
 
+public sealed record InitiatePaymentRequest(
+    string? ReturnUrl = null);
+
 // ── Coupon DTOs ─────────────────────────────────────────────
 
 public sealed record CouponDto(
