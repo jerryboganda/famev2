@@ -49,6 +49,7 @@ public static class CatalogModule
         app.MapCourseEndpoints();
         app.MapCourseSectionEndpoints();
         app.MapMediaEndpoints();
+        app.MapSearchEndpoints();
         return app;
     }
 }

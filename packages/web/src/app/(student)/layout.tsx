@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/auth-store";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/components/ui/notification-bell";
+import { SearchPalette, SearchTrigger } from "@/components/ui/search-palette";
 import { useSignalRNotifications } from "@/hooks/use-signalr";
 
 const sidebarLinks = [
@@ -108,6 +109,7 @@ export default function StudentLayout({
           </div>
           <div className="hidden lg:block" />
           <div className="flex items-center gap-4">
+            <SearchTrigger />
             <NotificationBell />
             <span className="text-sm text-gray-600">
               {user?.firstName ?? ""}
@@ -121,6 +123,7 @@ export default function StudentLayout({
         {/* Page content */}
         <main className="flex-1 p-4 lg:p-6">{children}</main>
       </div>
+      <SearchPalette />
     </div>
   );
 }
