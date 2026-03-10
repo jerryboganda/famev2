@@ -130,6 +130,7 @@ try
 
     // --- Module endpoints ---
     app.MapIdentityEndpoints();
+    app.MapCatalogEndpoints();
 
     // --- Health endpoint ---
     app.MapHealthChecks("/health");
