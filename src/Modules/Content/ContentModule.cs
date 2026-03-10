@@ -1,3 +1,8 @@
+using FAME.Modules.Content.Endpoints;
+using FAME.SharedKernel.Domain;
+using FluentValidation;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,9 +18,16 @@ public static class ContentModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register module-specific services here
-        // services.AddScoped<ISomeService, SomeService>();
-
+        services.AddSingleton(new ModuleAssemblyMarker(typeof(ContentModule).Assembly));
+        services.AddValidatorsFromAssembly(typeof(ContentModule).Assembly);
         return services;
+    }
+
+    public static IEndpointRouteBuilder MapContentEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapPageEndpoints();
+        app.MapBlogEndpoints();
+        app.MapFaqEndpoints();
+        return app;
     }
 }

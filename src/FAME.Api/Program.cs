@@ -135,6 +135,11 @@ try
     app.MapEnrollmentEndpoints();
     app.MapPaymentEndpoints();
     app.MapCommunicationEndpoints();
+    app.MapCertificateEndpoints();
+    app.MapContentEndpoints();
+    app.MapAnalyticsEndpoints();
+    app.MapAdminModuleEndpoints();
+    app.MapAmbassadorModuleEndpoints();
 
     // --- Health endpoint ---
     app.MapHealthChecks("/health");

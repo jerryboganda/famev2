@@ -1,3 +1,8 @@
+using FAME.Modules.Analytics.Endpoints;
+using FAME.SharedKernel.Domain;
+using FluentValidation;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,9 +18,15 @@ public static class AnalyticsModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register module-specific services here
-        // services.AddScoped<ISomeService, SomeService>();
-
+        services.AddSingleton(new ModuleAssemblyMarker(typeof(AnalyticsModule).Assembly));
+        services.AddValidatorsFromAssembly(typeof(AnalyticsModule).Assembly);
         return services;
+    }
+
+    public static IEndpointRouteBuilder MapAnalyticsEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapAuditLogEndpoints();
+        app.MapFeatureFlagEndpoints();
+        return app;
     }
 }

@@ -1,3 +1,8 @@
+using FAME.Modules.Admin.Endpoints;
+using FAME.SharedKernel.Domain;
+using FluentValidation;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,9 +18,14 @@ public static class AdminModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register module-specific services here
-        // services.AddScoped<ISomeService, SomeService>();
-
+        services.AddSingleton(new ModuleAssemblyMarker(typeof(AdminModule).Assembly));
+        services.AddValidatorsFromAssembly(typeof(AdminModule).Assembly);
         return services;
+    }
+
+    public static IEndpointRouteBuilder MapAdminModuleEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapAdminEndpoints();
+        return app;
     }
 }

@@ -1,3 +1,8 @@
+using FAME.Modules.Certificate.Endpoints;
+using FAME.SharedKernel.Domain;
+using FluentValidation;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,9 +18,15 @@ public static class CertificateModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register module-specific services here
-        // services.AddScoped<ISomeService, SomeService>();
-
+        services.AddSingleton(new ModuleAssemblyMarker(typeof(CertificateModule).Assembly));
+        services.AddValidatorsFromAssembly(typeof(CertificateModule).Assembly);
         return services;
+    }
+
+    public static IEndpointRouteBuilder MapCertificateEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapTemplateEndpoints();
+        app.MapCertificateIssuanceEndpoints();
+        return app;
     }
 }
