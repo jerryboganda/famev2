@@ -4,6 +4,9 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>FAME.ArchitectureTests</RootNamespace>
+    <!-- Test methods use underscores for readability -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+    <WarningsNotAsErrors>CA1707</WarningsNotAsErrors>
   </PropertyGroup>
 
   <ItemGroup>

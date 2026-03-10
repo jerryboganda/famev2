@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>FAME.Seeder</RootNamespace>
+    <AssemblyName>FAME.Seeder</AssemblyName>
+    <!-- Seeder is a dev tool — suppress locale warnings -->
+    <NoWarn>$(NoWarn);CA1305</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FAME.SharedKernel\FAME.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\FAME.Infrastructure\FAME.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\FAME.Modules.Identity.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Catalog\FAME.Modules.Catalog.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Assessment\FAME.Modules.Assessment.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Enrollment\FAME.Modules.Enrollment.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Payment\FAME.Modules.Payment.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Communication\FAME.Modules.Communication.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Certificate\FAME.Modules.Certificate.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ambassador\FAME.Modules.Ambassador.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Content\FAME.Modules.Content.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Analytics\FAME.Modules.Analytics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+  </ItemGroup>
+
+</Project>
