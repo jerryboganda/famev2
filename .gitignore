@@ -75,3 +75,4 @@ seq-data/
 *.bak
 *.tmp
 *.log
+build_output.txt

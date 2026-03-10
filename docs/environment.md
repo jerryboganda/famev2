@@ -36,6 +36,33 @@ No secrets are stored in source code.
 | `Cors__Origins__0` | First allowed origin | `http://localhost:3000` |
 | `Cors__Origins__1` | Second allowed origin (optional) | — |
 
+### Search (Meilisearch)
+
+| Variable | Description | Dev Default |
+|----------|-------------|-------------|
+| `Meilisearch__Url` | Meilisearch server URL | `http://localhost:7700` |
+| `Meilisearch__ApiKey` | Meilisearch API key | `fame-meilisearch-dev-key` |
+
+### Storage (S3/Cloudflare R2)
+
+| Variable | Description | Dev Default |
+|----------|-------------|-------------|
+| `Storage__S3__ServiceUrl` | S3-compatible endpoint URL | — (uses local filesystem in dev) |
+| `Storage__S3__AccessKey` | Access key ID | — |
+| `Storage__S3__SecretKey` | Secret access key | — |
+| `Storage__S3__BucketName` | Bucket name | — |
+| `Storage__S3__PublicBaseUrl` | Public CDN base URL | — |
+| `Storage__S3__Region` | AWS region | `us-east-1` |
+| `Storage__S3__ForcePathStyle` | Path-style addressing (required for R2) | `true` |
+
+### Email (Brevo)
+
+| Variable | Description | Dev Default |
+|----------|-------------|-------------|
+| `Email__Brevo__ApiKey` | Brevo transactional email API key | — (logs to console in dev) |
+| `Email__Brevo__DefaultFromEmail` | Default sender email | `noreply@firstaidmadeeasy.com` |
+| `Email__Brevo__DefaultFromName` | Default sender name | `First Aid Made Easy` |
+
 ### Other
 
 | Variable | Description | Dev Default |
@@ -72,3 +99,6 @@ No secrets are stored in source code.
 - [ ] Set Meilisearch API key
 - [ ] Enable HSTS headers in reverse proxy
 - [ ] Configure backup schedule (use `ops/backup-db.sh`)
+- [ ] Configure Brevo API key for transactional emails
+- [ ] Configure S3/R2 storage for production file uploads
+- [ ] Restrict Hangfire dashboard access (`/hangfire`) to admin users

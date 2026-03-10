@@ -1,7 +1,10 @@
 using FAME.Api;
 using FAME.Infrastructure;
+using FAME.Infrastructure.Jobs;
+using FAME.Infrastructure.Logging;
 using FAME.Infrastructure.Persistence;
 using FAME.Infrastructure.Persistence.Interceptors;
+using FAME.Infrastructure.Search;
 using FAME.Modules.Admin;
 using FAME.Modules.Ambassador;
 using FAME.Modules.Analytics;
@@ -14,6 +17,7 @@ using FAME.Modules.Enrollment;
 using FAME.Modules.Identity;
 using FAME.Modules.Payment;
 using FAME.SharedKernel.Extensions;
+using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -123,10 +127,32 @@ try
         app.UseSwaggerUI();
     }
 
-    app.UseSerilogRequestLogging();
+    // Correlation ID — must be early in pipeline
+    app.UseMiddleware<CorrelationIdMiddleware>();
+
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        {
+            if (httpContext.Items.TryGetValue("CorrelationId", out var correlationId) && correlationId is not null)
+            {
+                diagnosticContext.Set("CorrelationId", correlationId);
+            }
+        };
+    });
+
     app.UseCors("FrontendPolicy");
     app.UseAuthentication();
     app.UseAuthorization();
+
+    // Hangfire dashboard (admin only in production, open in dev)
+    app.MapHangfireDashboard("/hangfire", new DashboardOptions
+    {
+        Authorization = app.Environment.IsDevelopment()
+            ? [new HangfireDevAuthFilter()]
+            : [],
+        DashboardTitle = "FAME v2 — Background Jobs",
+    });
 
     // --- Module endpoints ---
     app.MapIdentityEndpoints();
@@ -163,6 +189,35 @@ try
 
         await FAME.Modules.Identity.Services.IdentitySeeder.SeedAsync(app.Services);
         Log.Information("Identity seeding completed");
+    }
+
+    // --- Configure search indexes ---
+    {
+        using var scope = app.Services.CreateScope();
+        var search = scope.ServiceProvider.GetRequiredService<ISearchService>();
+
+        await search.ConfigureIndexAsync("courses", new IndexSettings
+        {
+            SearchableAttributes = ["title", "description", "slug"],
+            FilterableAttributes = ["status", "examTrackId"],
+            SortableAttributes = ["title", "createdAt"],
+        });
+
+        await search.ConfigureIndexAsync("questions", new IndexSettings
+        {
+            SearchableAttributes = ["text", "explanation"],
+            FilterableAttributes = ["questionBankId", "difficulty"],
+            SortableAttributes = ["createdAt"],
+        });
+
+        Log.Information("Search indexes configured");
+    }
+
+    // --- Register recurring jobs ---
+    {
+        var jobService = app.Services.GetRequiredService<IJobService>();
+        RecurringJobs.RegisterAll(jobService);
+        Log.Information("Recurring jobs registered");
     }
 
     await app.RunAsync();

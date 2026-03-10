@@ -1,13 +1,20 @@
 using FAME.Infrastructure.Caching;
 using FAME.Infrastructure.Email;
+using FAME.Infrastructure.Jobs;
+using FAME.Infrastructure.Logging;
 using FAME.Infrastructure.Persistence;
 using FAME.Infrastructure.Persistence.Interceptors;
+using FAME.Infrastructure.Search;
 using FAME.Infrastructure.Storage;
+using Hangfire;
+using Hangfire.PostgreSql;
+using Meilisearch;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using StackExchange.Redis;
 
 namespace FAME.Infrastructure;
 
@@ -78,21 +85,83 @@ public static class InfrastructureExtensions
             options.Configuration = redisConnection;
             options.InstanceName = "fame:";
         });
-        services.AddSingleton<ICacheService, RedisCacheService>();
+
+        // Register IConnectionMultiplexer for cache prefix deletion
+        services.AddSingleton<IConnectionMultiplexer>(sp =>
+            ConnectionMultiplexer.Connect(redisConnection));
+
+        services.AddSingleton<ICacheService>(sp =>
+            new RedisCacheService(
+                sp.GetRequiredService<Microsoft.Extensions.Caching.Distributed.IDistributedCache>(),
+                sp.GetRequiredService<IConnectionMultiplexer>(),
+                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<RedisCacheService>>(),
+                "fame:"));
 
         // --- Email ---
         if (environment.IsDevelopment())
         {
             services.AddSingleton<IEmailService, DevelopmentEmailService>();
         }
-        // Production Brevo email service will be registered when implemented
+        else
+        {
+            services.Configure<BrevoEmailOptions>(configuration.GetSection(BrevoEmailOptions.SectionName));
+            services.AddSingleton<IEmailService, BrevoEmailService>();
+        }
 
         // --- Storage ---
         if (environment.IsDevelopment())
         {
             services.AddSingleton<IStorageService>(new LocalStorageService());
         }
-        // Production S3 storage service will be registered when implemented
+        else
+        {
+            services.Configure<S3StorageOptions>(configuration.GetSection(S3StorageOptions.SectionName));
+            services.AddSingleton<IStorageService, S3StorageService>();
+        }
+
+        // --- Search (Meilisearch) ---
+        if (environment.IsDevelopment())
+        {
+            services.AddSingleton<ISearchService, DevelopmentSearchService>();
+        }
+        else
+        {
+            var meiliUrl = configuration["Meilisearch:Url"] ?? "http://localhost:7700";
+            var meiliKey = configuration["Meilisearch:ApiKey"] ?? string.Empty;
+            services.AddSingleton(new MeilisearchClient(meiliUrl, meiliKey));
+            services.AddSingleton<ISearchService, MeilisearchService>();
+        }
+
+        // --- Background Jobs (Hangfire) ---
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        if (!string.IsNullOrEmpty(connectionString))
+        {
+            services.AddHangfire(config =>
+            {
+                config.SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                    .UseSimpleAssemblyNameTypeSerializer()
+                    .UseRecommendedSerializerSettings()
+                    .UsePostgreSqlStorage(opts =>
+                        opts.UseNpgsqlConnection(connectionString));
+            });
+
+            services.AddHangfireServer(options =>
+            {
+                options.WorkerCount = environment.IsDevelopment() ? 1 : 2;
+                options.Queues = ["default", "email", "search"];
+            });
+        }
+
+        services.AddSingleton<IJobService, HangfireJobService>();
+
+        // --- Background Job workers (scoped services) ---
+        services.AddScoped<TokenCleanupJob>();
+        services.AddScoped<EnrollmentExpiryJob>();
+        services.AddScoped<SearchIndexRebuildJob>();
+        services.AddScoped<CacheMaintenanceJob>();
+
+        // --- Logging ---
+        services.AddFameLogging();
 
         return services;
     }
