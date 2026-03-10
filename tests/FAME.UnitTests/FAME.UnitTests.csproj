@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>FAME.UnitTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FAME.SharedKernel\FAME.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\FAME.Infrastructure\FAME.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\FAME.Modules.Identity.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Catalog\FAME.Modules.Catalog.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Assessment\FAME.Modules.Assessment.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Enrollment\FAME.Modules.Enrollment.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Payment\FAME.Modules.Payment.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+</Project>

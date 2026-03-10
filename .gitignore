@@ -1,0 +1,77 @@
+# =========================
+# FAME v2 .gitignore
+# =========================
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Ll]og/
+[Ll]ogs/
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+publish/
+
+# Node / Next.js
+node_modules/
+packages/web/.next/
+packages/web/out/
+.turbo/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.vs/
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# Docker
+docker-compose.override.yml
+
+# Secrets
+*.pfx
+*.pem
+*.key
+
+# Test results
+TestResults/
+coverage/
+playwright-report/
+
+# Seq data
+seq-data/
+
+# Misc
+*.bak
+*.tmp
+*.log

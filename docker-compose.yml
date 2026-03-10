@@ -1,0 +1,111 @@
+# ==============================================
+# FAME v2 — Docker Compose (Development)
+# ==============================================
+# Usage: docker compose up -d
+# All services start with health checks.
+# API and Web have hot-reload via volume mounts.
+
+services:
+  # --- PostgreSQL 17 ---
+  postgres:
+    image: postgres:17-alpine
+    container_name: fame-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fame_v2
+      POSTGRES_USER: fame
+      POSTGRES_PASSWORD: fame_dev_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fame -d fame_v2"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- Redis 7 ---
+  redis:
+    image: redis:7-alpine
+    container_name: fame-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- Meilisearch ---
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    container_name: fame-meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_ENV: development
+      MEILI_MASTER_KEY: fame_search_dev_key
+    ports:
+      - "7700:7700"
+    volumes:
+      - meilisearch-data:/meili_data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:7700/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # --- Seq (Structured Logging) ---
+  seq:
+    image: datalust/seq:latest
+    container_name: fame-seq
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+    ports:
+      - "5341:80"
+    volumes:
+      - seq-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/api"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # --- API (ASP.NET Core) ---
+  api:
+    build:
+      context: .
+      dockerfile: src/FAME.Api/Dockerfile
+    container_name: fame-api
+    restart: unless-stopped
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=fame_v2;Username=fame;Password=fame_dev_2026;Include Error Detail=true"
+      ConnectionStrings__Redis: "redis:6379"
+      Seq__Url: "http://seq:80"
+      Cors__Origins__0: "http://localhost:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres-data:
+  redis-data:
+  meilisearch-data:
+  seq-data:

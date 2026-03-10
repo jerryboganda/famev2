@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>FAME.Modules.Assessment</RootNamespace>
+    <AssemblyName>FAME.Modules.Assessment</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\FAME.SharedKernel\FAME.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\FAME.Infrastructure\FAME.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Mapster" />
+  </ItemGroup>
+
+</Project>

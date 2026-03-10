@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FAME.Api/FAME.Api.csproj" />
+    <Project Path="src/FAME.Infrastructure/FAME.Infrastructure.csproj" />
+    <Project Path="src/FAME.SharedKernel/FAME.SharedKernel.csproj" />
+    <Project Path="src/Modules/Admin/FAME.Modules.Admin.csproj" />
+    <Project Path="src/Modules/Ambassador/FAME.Modules.Ambassador.csproj" />
+    <Project Path="src/Modules/Analytics/FAME.Modules.Analytics.csproj" />
+    <Project Path="src/Modules/Assessment/FAME.Modules.Assessment.csproj" />
+    <Project Path="src/Modules/Catalog/FAME.Modules.Catalog.csproj" />
+    <Project Path="src/Modules/Certificate/FAME.Modules.Certificate.csproj" />
+    <Project Path="src/Modules/Communication/FAME.Modules.Communication.csproj" />
+    <Project Path="src/Modules/Content/FAME.Modules.Content.csproj" />
+    <Project Path="src/Modules/Enrollment/FAME.Modules.Enrollment.csproj" />
+    <Project Path="src/Modules/Identity/FAME.Modules.Identity.csproj" />
+    <Project Path="src/Modules/Payment/FAME.Modules.Payment.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/tests/">
+    <Project Path="tests/FAME.ArchitectureTests/FAME.ArchitectureTests.csproj" />
+    <Project Path="tests/FAME.IntegrationTests/FAME.IntegrationTests.csproj" />
+    <Project Path="tests/FAME.UnitTests/FAME.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,161 @@
+using FAME.Api;
+using FAME.Infrastructure;
+using FAME.Infrastructure.Persistence;
+using FAME.Infrastructure.Persistence.Interceptors;
+using FAME.Modules.Admin;
+using FAME.Modules.Ambassador;
+using FAME.Modules.Analytics;
+using FAME.Modules.Assessment;
+using FAME.Modules.Catalog;
+using FAME.Modules.Certificate;
+using FAME.Modules.Communication;
+using FAME.Modules.Content;
+using FAME.Modules.Enrollment;
+using FAME.Modules.Identity;
+using FAME.Modules.Payment;
+using FAME.SharedKernel.Extensions;
+using Microsoft.EntityFrameworkCore;
+using Serilog;
+
+// ============================================================
+// FAME v2 — API Host (Composition Root)
+// ============================================================
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
+
+try
+{
+    Log.Information("Starting FAME v2 API...");
+
+    var builder = WebApplication.CreateBuilder(args);
+
+    // --- Serilog ---
+    builder.Host.UseSerilog((context, services, configuration) =>
+    {
+        configuration
+            .ReadFrom.Configuration(context.Configuration)
+            .ReadFrom.Services(services)
+            .Enrich.FromLogContext()
+            .Enrich.WithEnvironmentName()
+            .Enrich.WithThreadId()
+            .WriteTo.Console()
+            .WriteTo.Seq(context.Configuration["Seq:Url"] ?? "http://localhost:5341");
+    });
+
+    // --- Core Services ---
+    builder.Services.AddSharedKernel();
+    builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+
+    // --- CurrentUser from HttpContext ---
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<ICurrentUserService, HttpContextCurrentUserService>();
+
+    // --- Feature Modules ---
+    builder.Services.AddIdentityModule(builder.Configuration);
+    builder.Services.AddCatalogModule(builder.Configuration);
+    builder.Services.AddAssessmentModule(builder.Configuration);
+    builder.Services.AddEnrollmentModule(builder.Configuration);
+    builder.Services.AddPaymentModule(builder.Configuration);
+    builder.Services.AddCommunicationModule(builder.Configuration);
+    builder.Services.AddCertificateModule(builder.Configuration);
+    builder.Services.AddAmbassadorModule(builder.Configuration);
+    builder.Services.AddContentModule(builder.Configuration);
+    builder.Services.AddAnalyticsModule(builder.Configuration);
+    builder.Services.AddAdminModule(builder.Configuration);
+
+    // --- MediatR (scans all module assemblies) ---
+    builder.Services.AddMediatR(cfg =>
+    {
+        cfg.RegisterServicesFromAssemblies(
+            typeof(IdentityModule).Assembly,
+            typeof(CatalogModule).Assembly,
+            typeof(AssessmentModule).Assembly,
+            typeof(EnrollmentModule).Assembly,
+            typeof(PaymentModule).Assembly,
+            typeof(CommunicationModule).Assembly,
+            typeof(CertificateModule).Assembly,
+            typeof(AmbassadorModule).Assembly,
+            typeof(ContentModule).Assembly,
+            typeof(AnalyticsModule).Assembly,
+            typeof(AdminModule).Assembly);
+    });
+
+    // --- API ---
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen(options =>
+    {
+        options.SwaggerDoc("v1", new()
+        {
+            Title = "FAME v2 API",
+            Version = "v1",
+            Description = "First Aid Made Easy — Medical Exam Preparation LMS"
+        });
+    });
+
+    // --- CORS (configure for Next.js frontend) ---
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("FrontendPolicy", policy =>
+        {
+            var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>()
+                ?? ["http://localhost:3000"];
+
+            policy.WithOrigins(origins)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        });
+    });
+
+    // --- Health Checks ---
+    builder.Services.AddHealthChecks()
+        .AddNpgSql(builder.Configuration.GetConnectionString("DefaultConnection")!)
+        .AddRedis(builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379");
+
+    var app = builder.Build();
+
+    // --- Middleware Pipeline ---
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI();
+    }
+
+    app.UseSerilogRequestLogging();
+    app.UseCors("FrontendPolicy");
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    // --- Health endpoint ---
+    app.MapHealthChecks("/health");
+
+    // --- API info endpoint ---
+    app.MapGet("/", () => Results.Ok(new
+    {
+        name = "FAME v2 API",
+        version = "0.1.0",
+        status = "running",
+        timestamp = DateTimeOffset.UtcNow
+    }));
+
+    // --- Auto-migrate in development ---
+    if (app.Environment.IsDevelopment())
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Database.MigrateAsync();
+        Log.Information("Database migrated successfully");
+    }
+
+    await app.RunAsync();
+}
+catch (Exception ex) when (ex is not HostAbortedException)
+{
+    Log.Fatal(ex, "FAME v2 API terminated unexpectedly");
+}
+finally
+{
+    Log.CloseAndFlush();
+}

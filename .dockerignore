@@ -1,0 +1,19 @@
+# Docker build ignore patterns
+**/bin/
+**/obj/
+**/node_modules/
+**/.next/
+**/out/
+**/.git/
+**/.vs/
+**/.vscode/
+**/coverage/
+**/TestResults/
+**/playwright-report/
+**/*.md
+**/*.txt
+**/docs/
+**/screenshots/
+**/.turbo/
+**/seq-data/
+**/storage/
