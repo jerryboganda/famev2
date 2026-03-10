@@ -1,0 +1,5 @@
+# Auto-generated EF Core migrations - relax analyzers
+[*.cs]
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.CA1861.severity = none
+generated_code = true

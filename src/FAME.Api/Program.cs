@@ -128,6 +128,9 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
 
+    // --- Module endpoints ---
+    app.MapIdentityEndpoints();
+
     // --- Health endpoint ---
     app.MapHealthChecks("/health");
 
@@ -140,13 +143,16 @@ try
         timestamp = DateTimeOffset.UtcNow
     }));
 
-    // --- Auto-migrate in development ---
+    // --- Auto-migrate & seed in development ---
     if (app.Environment.IsDevelopment())
     {
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await db.Database.MigrateAsync();
         Log.Information("Database migrated successfully");
+
+        await FAME.Modules.Identity.Services.IdentitySeeder.SeedAsync(app.Services);
+        Log.Information("Identity seeding completed");
     }
 
     await app.RunAsync();

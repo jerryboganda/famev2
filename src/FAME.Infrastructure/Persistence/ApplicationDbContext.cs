@@ -12,17 +12,29 @@ namespace FAME.Infrastructure.Persistence;
 /// </summary>
 public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+    private readonly IEnumerable<System.Reflection.Assembly> _moduleAssemblies;
+
+    public ApplicationDbContext(
+        DbContextOptions<ApplicationDbContext> options,
+        IEnumerable<ModuleAssemblyMarker>? moduleMarkers = null)
         : base(options)
     {
+        _moduleAssemblies = moduleMarkers?.Select(m => m.Assembly).ToList()
+            ?? [];
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
-        // Apply all IEntityTypeConfiguration from this assembly and module assemblies
+        // Apply IEntityTypeConfiguration from this assembly
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        // Apply IEntityTypeConfiguration from all registered module assemblies
+        foreach (var assembly in _moduleAssemblies)
+        {
+            builder.ApplyConfigurationsFromAssembly(assembly);
+        }
 
         // Global query filter for soft-deletable entities
         foreach (var entityType in builder.Model.GetEntityTypes())

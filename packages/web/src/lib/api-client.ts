@@ -1,22 +1,15 @@
 /**
  * API client configuration for communicating with the FAME v2 backend.
+ * Automatically attaches JWT Bearer token from localStorage.
  */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-interface ApiResponse<T> {
-  data: T;
-  meta?: {
-    totalCount: number;
-    hasNextPage: boolean;
-    nextCursor?: string;
-  };
-}
-
-interface ApiError {
+export interface ApiError {
   type: string;
   title: string;
   status: number;
+  message?: string;
   detail?: string;
   errors?: Record<string, string[]>;
 }
@@ -28,6 +21,12 @@ class ApiClient {
     this.baseUrl = baseUrl;
   }
 
+  private getAuthHeaders(): Record<string, string> {
+    if (typeof window === "undefined") return {};
+    const token = localStorage.getItem("fame_access_token");
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
   private async request<T>(
     path: string,
     options: RequestInit = {}
@@ -36,9 +35,9 @@ class ApiClient {
 
     const response = await fetch(url, {
       ...options,
-      credentials: "include", // Send cookies (JWT httpOnly)
       headers: {
         "Content-Type": "application/json",
+        ...this.getAuthHeaders(),
         ...options.headers,
       },
     });
@@ -48,7 +47,12 @@ class ApiClient {
         type: "UnknownError",
         title: "An unexpected error occurred",
         status: response.status,
+        message: `Request failed with status ${response.status}`,
       }));
+      // Normalize message field
+      if (!error.message) {
+        error.message = error.detail || error.title;
+      }
       throw error;
     }
 
@@ -90,5 +94,5 @@ class ApiClient {
   }
 }
 
-export const api = new ApiClient(API_BASE_URL);
-export type { ApiResponse, ApiError };
+export const apiClient = new ApiClient(API_BASE_URL);
+export { ApiClient };
