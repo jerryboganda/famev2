@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/auth-store";
 import { cn } from "@/lib/utils";
+import { MobileNav } from "@/components/ui/mobile-nav";
 
 const sidebarLinks = [
   { href: "/admin/dashboard", label: "Dashboard", icon: ChartIcon },
@@ -98,6 +99,7 @@ export default function AdminLayout({
       <div className="flex flex-1 flex-col lg:pl-[var(--width-sidebar)]">
         <header className="sticky top-0 z-20 flex h-[var(--height-header)] items-center justify-between border-b border-gray-200 bg-white px-4 lg:px-6">
           <div className="flex items-center gap-3 lg:hidden">
+            <MobileNav links={sidebarLinks} brand="FAME Admin" />
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">
               F
             </div>

@@ -12,8 +12,10 @@ export function useAuthSync() {
   const accessToken = useAuthStore((s) => s.accessToken);
 
   useEffect(() => {
+    const isSecure = window.location.protocol === "https:";
+    const secureSuffix = isSecure ? "; Secure" : "";
     if (accessToken) {
-      document.cookie = "fame_authenticated=1; path=/; SameSite=Lax";
+      document.cookie = `fame_authenticated=1; path=/; SameSite=Lax${secureSuffix}`;
     } else {
       document.cookie =
         "fame_authenticated=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";

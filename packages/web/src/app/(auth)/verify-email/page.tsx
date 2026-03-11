@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { apiClient, type ApiError } from "@/lib/api-client";
@@ -9,6 +9,23 @@ import { Button } from "@/components/ui/button";
 type Status = "loading" | "success" | "error";
 
 export default function VerifyEmailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-teal-200 border-t-teal-700" />
+          <h2 className="text-lg font-semibold text-gray-900">
+            Verifying your email...
+          </h2>
+        </div>
+      }
+    >
+      <VerifyEmailContent />
+    </Suspense>
+  );
+}
+
+function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const userId = searchParams.get("userId") ?? "";
   const token = searchParams.get("token") ?? "";

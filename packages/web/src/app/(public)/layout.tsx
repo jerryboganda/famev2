@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PublicHeader } from "@/components/ui/public-header";
 
 export default function PublicLayout({
   children,
@@ -7,59 +8,8 @@ export default function PublicLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Navbar */}
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">
-              F
-            </div>
-            <span className="text-lg font-semibold text-gray-900">FAME</span>
-          </Link>
-
-          <nav className="hidden items-center gap-6 md:flex">
-            <Link
-              href="/courses"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              Courses
-            </Link>
-            <Link
-              href="/exams"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              Exams
-            </Link>
-            <Link
-              href="/blog"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              Blog
-            </Link>
-            <Link
-              href="/faq"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              FAQ
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 transition-colors"
-            >
-              Get Started
-            </Link>
-          </div>
-        </div>
-      </header>
+      {/* Navbar with mobile hamburger */}
+      <PublicHeader />
 
       {/* Page content */}
       <main className="flex-1">{children}</main>

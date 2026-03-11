@@ -13,7 +13,21 @@ import type { NextRequest } from "next/server";
  * The actual token is in localStorage and validated client-side.
  */
 
-const protectedPaths = ["/dashboard", "/admin", "/ambassador", "/profile"];
+const protectedPaths = [
+  "/dashboard",
+  "/admin",
+  "/ambassador",
+  "/profile",
+  "/learn",
+  "/exams/take",
+  "/exams/results",
+  "/certificates",
+  "/checkout",
+  "/onboarding",
+  "/notifications",
+  "/settings",
+  "/tickets",
+];
 const authPaths = ["/login", "/register", "/forgot-password"];
 
 function isProtectedPath(pathname: string): boolean {
@@ -49,10 +63,7 @@ export function middleware(request: NextRequest) {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
-
-  // Prevent clickjacking — allow same-origin framing only
-  response.headers.set("X-Frame-Options", "SAMEORIGIN");
-
+  response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   return response;
 }
 

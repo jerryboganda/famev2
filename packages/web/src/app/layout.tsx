@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "@/styles/globals.css";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { Toaster } from "@/components/ui/toaster";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +37,7 @@ export const metadata: Metadata = {
   ),
   icons: {
     icon: "/favicon.svg",
-    apple: "/icons/icon-192.png",
+    apple: "/icons/icon-192.svg",
   },
   openGraph: {
     type: "website",
@@ -64,7 +71,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-white font-sans antialiased">
+      <body className={`${inter.variable} min-h-screen bg-white font-sans antialiased`}>
         <QueryProvider>
           <ErrorBoundary>
             <AuthProvider>{children}</AuthProvider>
