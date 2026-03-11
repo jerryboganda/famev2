@@ -6,29 +6,40 @@ export interface CertificateTemplate {
   id: string;
   name: string;
   description: string | null;
-  examTrackId: string;
-  htmlTemplate: string;
+  templateHtml: string;
+  backgroundImageUrl: string | null;
   isActive: boolean;
+  examTrackId: string | null;
   createdAt: string;
 }
 
 export interface IssuedCertificate {
   id: string;
-  templateId: string;
-  userId: string;
-  userName: string;
-  userEmail: string;
+  studentId: string;
+  studentName: string;
+  courseName: string;
+  examTrackName: string | null;
+  scorePercentage: number | null;
   verificationCode: string;
-  issueDate: string;
-  expiryDate: string | null;
+  status: string;
   isValid: boolean;
-  metadata: string | null;
-  createdAt: string;
+  issuedAt: string;
+  expiresAt: string | null;
+  pdfUrl: string | null;
+  templateName: string | null;
 }
 
 export interface VerifyCertificateResult {
   isValid: boolean;
-  certificate: IssuedCertificate | null;
+  verificationCode: string;
+  studentName: string | null;
+  courseName: string | null;
+  examTrackName: string | null;
+  scorePercentage: number | null;
+  issuedAt: string | null;
+  expiresAt: string | null;
+  status: string | null;
+  message: string;
 }
 
 // ─── API ────────────────────────────────────────────────────
@@ -49,9 +60,11 @@ export const certificateApi = {
     apiClient.get<IssuedCertificate>(`/api/certificates/${id}`),
 
   getMyCertificates: () =>
-    apiClient.get<IssuedCertificate[]>("/api/certificates/mine"),
+    apiClient.get<IssuedCertificate[]>("/api/certificates/my"),
 
   /** Verify a certificate by its verification code (public) */
   verify: (code: string) =>
-    apiClient.get<VerifyCertificateResult>(`/api/certificates/verify/${code}`),
+    apiClient.get<VerifyCertificateResult>(
+      `/api/certificates/verify/${code}`
+    ),
 };

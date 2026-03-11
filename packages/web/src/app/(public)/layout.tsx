@@ -30,6 +30,18 @@ export default function PublicLayout({
             >
               Exams
             </Link>
+            <Link
+              href="/blog"
+              className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              Blog
+            </Link>
+            <Link
+              href="/faq"
+              className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              FAQ
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -82,6 +94,16 @@ export default function PublicLayout({
                     Exam Tracks
                   </Link>
                 </li>
+                <li>
+                  <Link href="/blog" className="hover:text-gray-700">
+                    Blog
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/faq" className="hover:text-gray-700">
+                    FAQ
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -95,6 +117,11 @@ export default function PublicLayout({
                 <li>
                   <Link href="/contact" className="hover:text-gray-700">
                     Contact
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/pricing" className="hover:text-gray-700">
+                    Pricing
                   </Link>
                 </li>
               </ul>

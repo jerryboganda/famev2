@@ -2,17 +2,16 @@ import { apiClient } from "./api-client";
 
 // ─── Types ──────────────────────────────────────────────────
 
-export type PageStatus = "Draft" | "Published" | "Archived";
+export type ContentStatus = "Draft" | "Published" | "Archived";
 
 export interface CmsPage {
   id: string;
   title: string;
   slug: string;
   body: string;
-  metaTitle: string | null;
   metaDescription: string | null;
-  status: PageStatus;
-  publishedAt: string | null;
+  status: string;
+  sortOrder: number;
   createdAt: string;
 }
 
@@ -20,20 +19,28 @@ export interface BlogPostListItem {
   id: string;
   title: string;
   slug: string;
-  excerpt: string | null;
-  thumbnailUrl: string | null;
-  authorName: string | null;
-  tags: string[];
-  status: PageStatus;
+  excerpt: string;
+  featuredImageUrl: string | null;
+  status: string;
+  authorName: string;
   publishedAt: string | null;
-  createdAt: string;
+  tags: string | null;
 }
 
-export interface BlogPost extends BlogPostListItem {
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
   body: string;
-  authorId: string;
-  metaTitle: string | null;
+  featuredImageUrl: string | null;
   metaDescription: string | null;
+  status: string;
+  authorId: string;
+  authorName: string;
+  publishedAt: string | null;
+  tags: string | null;
+  createdAt: string;
 }
 
 export interface Faq {
@@ -43,42 +50,40 @@ export interface Faq {
   category: string;
   sortOrder: number;
   isPublished: boolean;
-  createdAt: string;
-}
-
-export interface MessageResponse {
-  message: string;
 }
 
 // ─── API ────────────────────────────────────────────────────
 
 export const contentApi = {
   // ── Pages ──
-  listPages: () => apiClient.get<CmsPage[]>("/api/content/pages"),
-  getPage: (id: string) => apiClient.get<CmsPage>(`/api/content/pages/${id}`),
+  listPages: () => apiClient.get<CmsPage[]>("/api/pages"),
+  getPage: (id: string) => apiClient.get<CmsPage>(`/api/pages/${id}`),
   getPageBySlug: (slug: string) =>
-    apiClient.get<CmsPage>(`/api/content/pages/by-slug/${slug}`),
+    apiClient.get<CmsPage>(`/api/pages/slug/${slug}`),
 
   // ── Blog ──
-  listBlogPosts: (params?: { tag?: string }) => {
+  listBlogPosts: (params?: { publishedOnly?: boolean; tag?: string }) => {
     const q = new URLSearchParams();
+    if (params?.publishedOnly !== undefined)
+      q.set("publishedOnly", String(params.publishedOnly));
     if (params?.tag) q.set("tag", params.tag);
     const qs = q.toString();
     return apiClient.get<BlogPostListItem[]>(
-      `/api/content/blog${qs ? `?${qs}` : ""}`
+      `/api/blog${qs ? `?${qs}` : ""}`
     );
   },
-  getBlogPost: (id: string) =>
-    apiClient.get<BlogPost>(`/api/content/blog/${id}`),
+  getBlogPost: (id: string) => apiClient.get<BlogPost>(`/api/blog/${id}`),
   getBlogPostBySlug: (slug: string) =>
-    apiClient.get<BlogPost>(`/api/content/blog/by-slug/${slug}`),
+    apiClient.get<BlogPost>(`/api/blog/slug/${slug}`),
 
   // ── FAQs ──
-  listFaqs: (params?: { category?: string }) => {
+  listFaqs: (params?: { publishedOnly?: boolean; category?: string }) => {
     const q = new URLSearchParams();
+    if (params?.publishedOnly !== undefined)
+      q.set("publishedOnly", String(params.publishedOnly));
     if (params?.category) q.set("category", params.category);
     const qs = q.toString();
-    return apiClient.get<Faq[]>(`/api/content/faqs${qs ? `?${qs}` : ""}`);
+    return apiClient.get<Faq[]>(`/api/faqs${qs ? `?${qs}` : ""}`);
   },
-  getFaq: (id: string) => apiClient.get<Faq>(`/api/content/faqs/${id}`),
+  getFaq: (id: string) => apiClient.get<Faq>(`/api/faqs/${id}`),
 };
