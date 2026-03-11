@@ -33,6 +33,23 @@ export interface MessageResponse {
   message: string;
 }
 
+export type OrderStatus = "Pending" | "Paid" | "Failed" | "Refunded" | "Cancelled";
+
+export interface AdminOrder {
+  id: string;
+  userId: string;
+  userEmail: string;
+  planName: string;
+  gateway: string;
+  currency: string;
+  amount: number;
+  discountAmount: number;
+  finalAmount: number;
+  status: OrderStatus;
+  createdAt: string;
+  paidAt: string | null;
+}
+
 // ─── API ────────────────────────────────────────────────────
 
 export const adminApi = {
@@ -69,4 +86,18 @@ export const adminApi = {
   /** Unlock a user account */
   unlockUser: (userId: string) =>
     apiClient.post<MessageResponse>(`/api/admin/users/${userId}/unlock`),
+
+  /** List all payment orders (admin) */
+  listOrders: (params?: { status?: OrderStatus; pageSize?: number; skip?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.status) q.set("status", params.status);
+    if (params?.pageSize) q.set("pageSize", String(params.pageSize));
+    if (params?.skip) q.set("skip", String(params.skip));
+    const qs = q.toString();
+    return apiClient.get<AdminOrder[]>(`/api/orders${qs ? `?${qs}` : ""}`);
+  },
+
+  /** Confirm a payment order */
+  confirmOrder: (id: string, data?: { gatewayTransactionId?: string; gatewayResponse?: string }) =>
+    apiClient.post<MessageResponse>(`/api/orders/${id}/confirm`, data ?? {}),
 };

@@ -1,6 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { catalogApi } from "@/lib/catalog-api";
-import type { CourseStatus, PagedList, CourseListItem, CourseDetail, ExamTrack } from "@/lib/catalog-api";
+import type {
+  CourseStatus, PagedList, CourseListItem, CourseDetail, ExamTrack,
+  CreateCourseRequest, UpdateCourseRequest,
+  CreateExamTrackRequest, UpdateExamTrackRequest,
+} from "@/lib/catalog-api";
 
 // ─── Query Keys ─────────────────────────────────────────────
 
@@ -49,5 +53,79 @@ export function useCourseBySlug(slug: string) {
     queryKey: catalogKeys.courseBySlug(slug),
     queryFn: () => catalogApi.getCourseBySlug(slug),
     enabled: !!slug,
+  });
+}
+
+// ─── Admin Mutations ────────────────────────────────────────
+
+export function useCreateCourse() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateCourseRequest) => catalogApi.createCourse(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+    },
+  });
+}
+
+export function useUpdateCourse() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateCourseRequest }) =>
+      catalogApi.updateCourse(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+    },
+  });
+}
+
+export function usePublishCourse() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => catalogApi.publishCourse(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+    },
+  });
+}
+
+export function useDeleteCourse() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => catalogApi.deleteCourse(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+    },
+  });
+}
+
+export function useCreateExamTrack() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateExamTrackRequest) => catalogApi.createExamTrack(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+    },
+  });
+}
+
+export function useUpdateExamTrack() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateExamTrackRequest }) =>
+      catalogApi.updateExamTrack(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+    },
+  });
+}
+
+export function useDeleteExamTrack() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => catalogApi.deleteExamTrack(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+    },
   });
 }

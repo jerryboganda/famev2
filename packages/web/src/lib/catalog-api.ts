@@ -88,6 +88,54 @@ export interface PagedList<T> {
   pageSize: number;
 }
 
+// ─── Admin Request DTOs ─────────────────────────────────
+
+export interface CreateCourseRequest {
+  title: string;
+  slug: string;
+  examTrackId: string;
+  subtitle?: string | null;
+  description?: string | null;
+  thumbnailUrl?: string | null;
+  level?: DifficultyLevel;
+  pricePkr?: number | null;
+  priceUsd?: number | null;
+  instructorId?: string | null;
+  instructorName?: string | null;
+}
+
+export interface UpdateCourseRequest {
+  title: string;
+  slug: string;
+  subtitle?: string | null;
+  description?: string | null;
+  thumbnailUrl?: string | null;
+  previewVideoUrl?: string | null;
+  level: DifficultyLevel;
+  pricePkr?: number | null;
+  priceUsd?: number | null;
+  instructorId?: string | null;
+  instructorName?: string | null;
+  isFeatured: boolean;
+  sortOrder: number;
+}
+
+export interface CreateExamTrackRequest {
+  name: string;
+  slug: string;
+  description?: string | null;
+  iconUrl?: string | null;
+  sortOrder?: number;
+}
+
+export interface UpdateExamTrackRequest {
+  name: string;
+  slug: string;
+  description?: string | null;
+  iconUrl?: string | null;
+  sortOrder: number;
+}
+
 // ─── API Functions ──────────────────────────────────────────
 
 export const catalogApi = {
@@ -125,4 +173,27 @@ export const catalogApi = {
 
   getCourseBySlug: (slug: string) =>
     apiClient.get<CourseDetail>(`/api/courses/by-slug/${slug}`),
+
+  // ── Admin mutations ──
+
+  createCourse: (data: CreateCourseRequest) =>
+    apiClient.post<CourseDetail>("/api/courses", data),
+
+  updateCourse: (id: string, data: UpdateCourseRequest) =>
+    apiClient.put<{ message: string }>(`/api/courses/${id}`, data),
+
+  publishCourse: (id: string) =>
+    apiClient.post<{ message: string }>(`/api/courses/${id}/publish`),
+
+  deleteCourse: (id: string) =>
+    apiClient.delete<{ message: string }>(`/api/courses/${id}`),
+
+  createExamTrack: (data: CreateExamTrackRequest) =>
+    apiClient.post<ExamTrack>("/api/exam-tracks", data),
+
+  updateExamTrack: (id: string, data: UpdateExamTrackRequest) =>
+    apiClient.put<{ message: string }>(`/api/exam-tracks/${id}`, data),
+
+  deleteExamTrack: (id: string) =>
+    apiClient.delete<{ message: string }>(`/api/exam-tracks/${id}`),
 };
