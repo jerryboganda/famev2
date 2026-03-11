@@ -1,0 +1,3 @@
+// Shared layout primitives (e.g., PageHeader, Sidebar, Footer).
+// Most layout components currently live in route-group layout files.
+// Extract shared patterns here as the app grows.

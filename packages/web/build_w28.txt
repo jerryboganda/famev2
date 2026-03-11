@@ -1,0 +1,83 @@
+   â–² Next.js 15.5.12
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ âœ“ Compiled successfully in 40s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/49) ...
+   Generating static pages (12/49) 
+   Generating static pages (24/49) 
+   Generating static pages (36/49) 
+ âœ“ Generating static pages (49/49)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+â”Œ â—‹ /                                      172 B         106 kB
+â”œ â—‹ /_not-found                            170 B         102 kB
+â”œ â—‹ /about                                 170 B         102 kB
+â”œ â—‹ /admin/announcements                 4.86 kB         115 kB
+â”œ â—‹ /admin/audit-logs                    1.22 kB         115 kB
+â”œ â—‹ /admin/blog                          2.07 kB         116 kB
+â”œ â—‹ /admin/courses                       2.23 kB         116 kB
+â”œ â—‹ /admin/dashboard                     2.64 kB         123 kB
+â”œ â—‹ /admin/enrollments                   1.54 kB         115 kB
+â”œ â—‹ /admin/exam-tracks                   1.92 kB         116 kB
+â”œ â—‹ /admin/faqs                          2.17 kB         116 kB
+â”œ â—‹ /admin/feature-flags                 1.66 kB         115 kB
+â”œ â—‹ /admin/pages                         2.26 kB         116 kB
+â”œ â—‹ /admin/payments                      1.58 kB         115 kB
+â”œ â—‹ /admin/plans                          2.5 kB         116 kB
+â”œ â—‹ /admin/templates                     4.94 kB         115 kB
+â”œ â—‹ /admin/users                         1.92 kB         115 kB
+â”œ â—‹ /ambassador/dashboard                3.51 kB         121 kB
+â”œ Æ’ /api/health                            170 B         102 kB
+â”œ â—‹ /blog                                 3.3 kB         122 kB
+â”œ Æ’ /blog/[slug]                         2.97 kB         122 kB
+â”œ â—‹ /certificates                        3.04 kB         117 kB
+â”œ â—‹ /checkout                            2.73 kB         116 kB
+â”œ â—‹ /checkout/success                    1.25 kB         118 kB
+â”œ â—‹ /contact                               172 B         106 kB
+â”œ â—‹ /courses                             1.94 kB         119 kB
+â”œ Æ’ /courses/[slug]                      2.52 kB         120 kB
+â”œ â—‹ /dashboard                           5.98 kB         123 kB
+â”œ â—‹ /dashboard/my-courses                 6.7 kB         127 kB
+â”œ â—‹ /dashboard/my-exams                  4.91 kB         119 kB
+â”œ â—‹ /exams                               2.79 kB         120 kB
+â”œ Æ’ /exams/[slug]                        5.45 kB         119 kB
+â”œ Æ’ /exams/results/[attemptId]            5.3 kB         119 kB
+â”œ Æ’ /exams/take/[attemptId]              4.12 kB         112 kB
+â”œ â—‹ /faq                                 3.34 kB         114 kB
+â”œ â—‹ /forgot-password                     2.17 kB         108 kB
+â”œ Æ’ /learn/[slug]                        6.64 kB         117 kB
+â”œ â—‹ /login                               2.58 kB         108 kB
+â”œ â—‹ /manifest.webmanifest                  170 B         102 kB
+â”œ â—‹ /notifications                       4.58 kB         115 kB
+â”œ â—‹ /onboarding                          5.42 kB         116 kB
+â”œ â—‹ /pricing                             5.35 kB         116 kB
+â”œ â—‹ /privacy                               170 B         102 kB
+â”œ â—‹ /profile                             29.7 kB         147 kB
+â”œ â—‹ /register                            3.09 kB         109 kB
+â”œ â—‹ /reset-password                      4.65 kB         117 kB
+â”œ â—‹ /robots.txt                            170 B         102 kB
+â”œ â—‹ /settings                            5.17 kB         111 kB
+â”œ â—‹ /sitemap.xml                           170 B         102 kB
+â”œ â—‹ /terms                                 170 B         102 kB
+â”œ â—‹ /tickets                             1.67 kB         126 kB
+â”œ Æ’ /tickets/[id]                        2.76 kB         127 kB
+â”œ â—‹ /tickets/new                          1.3 kB         122 kB
+â”œ â—‹ /verify-email                        3.87 kB         116 kB
+â”” Æ’ /verify/[code]                       2.72 kB         116 kB
++ First Load JS shared by all             102 kB
+  â”œ chunks/1255-a390e12b70b4a9fb.js        46 kB
+  â”œ chunks/4bd1b696-f785427dddbba9fb.js  54.2 kB
+  â”” other shared chunks (total)          1.99 kB
+
+
+Æ’ Middleware                             34.8 kB
+
+â—‹  (Static)   prerendered as static content
+Æ’  (Dynamic)  server-rendered on demand
+
+EXIT:0

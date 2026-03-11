@@ -5,6 +5,7 @@ import { AuthProvider } from "@/components/providers/auth-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { Toaster } from "@/components/ui/toaster";
+import { GoogleAnalytics, GoogleTagManager, GoogleTagManagerNoScript } from "@/components/analytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -47,12 +48,21 @@ export const metadata: Metadata = {
     title: "FAME — First Aid Made Easy",
     description:
       "Pakistan's leading medical exam preparation platform with 77,000+ MCQs across 13+ exam tracks.",
+    images: [
+      {
+        url: "/images/og-default.svg",
+        width: 1200,
+        height: 630,
+        alt: "FAME — First Aid Made Easy",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "FAME — First Aid Made Easy",
     description:
       "Pakistan's leading medical exam preparation platform with 77,000+ MCQs.",
+    images: ["/images/og-default.svg"],
   },
   robots: {
     index: true,
@@ -72,12 +82,15 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} min-h-screen bg-white font-sans antialiased`}>
+        <GoogleTagManagerNoScript />
         <QueryProvider>
           <ErrorBoundary>
             <AuthProvider>{children}</AuthProvider>
           </ErrorBoundary>
           <Toaster />
         </QueryProvider>
+        <GoogleAnalytics />
+        <GoogleTagManager />
       </body>
     </html>
   );

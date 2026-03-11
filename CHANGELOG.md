@@ -2,7 +2,45 @@
 
 All notable changes to the FAME v2 platform.
 
-## [Unreleased] — Week 25+
+## [Unreleased] — Week 28
+
+### Added
+- OG image for social sharing (`public/images/og-default.svg`, 1200×630)
+- Google Analytics 4 + GTM integration (gated by `NEXT_PUBLIC_GA_ID` / `NEXT_PUBLIC_GTM_ID` env vars)
+- Content-Security-Policy header in middleware
+- Environment validation module (`src/lib/env.ts`)
+- Central type re-exports (`src/types/index.ts`)
+- Central store re-exports (`src/stores/index.ts`)
+
+### Changed
+- API client: automatic 401 → token refresh with single-flight deduplication and retry
+- Root layout: added `openGraph.images` and `twitter.images` to metadata
+- Root layout: integrated `<GoogleAnalytics />`, `<GoogleTagManager />`, and `<GoogleTagManagerNoScript />`
+- Middleware: added CSP, X-Frame-Options headers
+
+### Fixed
+- Populated empty scaffold directories (`src/components/features/`, `src/components/layout/`)
+
+## Week 27 — 2026-03-11
+
+### Added
+- Mobile navigation drawer (`mobile-nav.tsx`) for all 4 layouts
+- Public header refactored to client component with responsive hamburger menu
+- Created /about, /contact, /privacy, /terms pages (fixes dead footer links)
+- PWA SVG icons (192×192, 512×512) in `public/icons/`
+
+### Changed
+- Middleware: expanded protected routes to 13 paths, added HSTS header
+- Auth cookie: conditional Secure flag on HTTPS
+- Font loading: `next/font/google` Inter with `--font-sans` CSS variable
+- Sitemap: added about, contact, privacy, terms routes (12 total)
+- Manifest: updated to SVG icon references
+
+### Fixed
+- Wrapped `useSearchParams` in Suspense boundaries (4 pages)
+- `TicketNavIcon` now accepts `className` prop
+
+## [Released] — Week 25-26
 
 ### Added
 - Global error boundary (`global-error.tsx`) with recovery actions

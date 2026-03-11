@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <!-- Decorative circles -->
+  <circle cx="100" cy="530" r="180" fill="white" opacity="0.04"/>
+  <circle cx="1100" cy="100" r="220" fill="white" opacity="0.04"/>
+  <!-- Logo mark -->
+  <rect x="80" y="60" width="64" height="64" rx="14" fill="white" opacity="0.15"/>
+  <text x="112" y="108" font-family="system-ui,sans-serif" font-size="42" font-weight="700" fill="white" text-anchor="middle">F</text>
+  <!-- Title -->
+  <text x="80" y="260" font-family="system-ui,sans-serif" font-size="72" font-weight="800" fill="white">First Aid Made Easy</text>
+  <!-- Subtitle -->
+  <text x="80" y="330" font-family="system-ui,sans-serif" font-size="32" font-weight="400" fill="white" opacity="0.85">Pakistan's Leading Medical Exam Preparation Platform</text>
+  <!-- Stats -->
+  <text x="80" y="420" font-family="system-ui,sans-serif" font-size="24" font-weight="600" fill="white" opacity="0.9">77,000+ MCQs</text>
+  <text x="80" y="456" font-family="system-ui,sans-serif" font-size="20" font-weight="400" fill="white" opacity="0.7">FCPS · USMLE · AMC · PLAB · 13+ Exam Tracks</text>
+  <!-- Divider line -->
+  <rect x="80" y="380" width="120" height="4" rx="2" fill="white" opacity="0.4"/>
+  <!-- URL -->
+  <text x="80" y="570" font-family="system-ui,sans-serif" font-size="18" font-weight="400" fill="white" opacity="0.5">firstaidmadeeasy.com.pk</text>
+</svg>

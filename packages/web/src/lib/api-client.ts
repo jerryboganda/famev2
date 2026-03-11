@@ -16,6 +16,8 @@ export interface ApiError {
 
 class ApiClient {
   private baseUrl: string;
+  private isRefreshing = false;
+  private refreshPromise: Promise<boolean> | null = null;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
@@ -27,9 +29,50 @@ class ApiClient {
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
+  /**
+   * Attempt to refresh the access token using the stored refresh token.
+   * Returns true on success, false on failure (logout occurs on failure).
+   */
+  private async tryRefreshToken(): Promise<boolean> {
+    // Deduplicate concurrent refresh attempts
+    if (this.isRefreshing && this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    this.isRefreshing = true;
+    this.refreshPromise = (async () => {
+      try {
+        const accessToken = localStorage.getItem("fame_access_token");
+        const refreshToken = localStorage.getItem("fame_refresh_token");
+        if (!accessToken || !refreshToken) return false;
+
+        const res = await fetch(`${this.baseUrl}/api/auth/refresh`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accessToken, refreshToken }),
+        });
+
+        if (!res.ok) return false;
+
+        const data = await res.json();
+        localStorage.setItem("fame_access_token", data.accessToken);
+        localStorage.setItem("fame_refresh_token", data.refreshToken);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        this.isRefreshing = false;
+        this.refreshPromise = null;
+      }
+    })();
+
+    return this.refreshPromise;
+  }
+
   private async request<T>(
     path: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
+    _isRetry = false
   ): Promise<T> {
     const url = `${this.baseUrl}${path}`;
 
@@ -43,6 +86,18 @@ class ApiClient {
     });
 
     if (!response.ok) {
+      // 401 Unauthorized — try refreshing the token once
+      if (response.status === 401 && !_isRetry && typeof window !== "undefined") {
+        const refreshed = await this.tryRefreshToken();
+        if (refreshed) {
+          return this.request<T>(path, options, true);
+        }
+        // Refresh failed — clear tokens and redirect to login
+        localStorage.removeItem("fame_access_token");
+        localStorage.removeItem("fame_refresh_token");
+        window.location.href = "/login";
+      }
+
       const error: ApiError = await response.json().catch(() => ({
         type: "UnknownError",
         title: "An unexpected error occurred",
