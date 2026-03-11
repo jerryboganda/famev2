@@ -27,6 +27,36 @@ export interface PlanFeatures {
   features: string[];
 }
 
+export interface CreatePlanRequest {
+  name: string;
+  slug: string;
+  description?: string;
+  pricePkr: number;
+  priceUsd?: number;
+  durationDays: number;
+  interval: BillingInterval;
+  examTrackId?: string;
+  isAllAccess: boolean;
+  maxStudents?: number;
+  featuresJson?: string;
+}
+
+export interface UpdatePlanRequest {
+  name?: string;
+  slug?: string;
+  description?: string;
+  pricePkr?: number;
+  priceUsd?: number;
+  durationDays?: number;
+  interval?: BillingInterval;
+  examTrackId?: string;
+  isAllAccess?: boolean;
+  isFeatured?: boolean;
+  sortOrder?: number;
+  maxStudents?: number;
+  featuresJson?: string;
+}
+
 export interface Enrollment {
   id: string;
   studentId: string;
@@ -108,4 +138,18 @@ export const enrollmentApi = {
       courseId,
       lectureId,
     }),
+
+  // ── Admin Plans ─────────────────────────────────────────
+  createPlan: (data: CreatePlanRequest) =>
+    apiClient.post<SubscriptionPlan>("/api/plans", data),
+
+  updatePlan: (id: string, data: UpdatePlanRequest) =>
+    apiClient.put<SubscriptionPlan>(`/api/plans/${id}`, data),
+
+  deletePlan: (id: string) =>
+    apiClient.delete(`/api/plans/${id}`),
+
+  // ── Admin Enrollments ───────────────────────────────────
+  listAllEnrollments: () =>
+    apiClient.get<Enrollment[]>("/api/enrollments"),
 };
