@@ -48,7 +48,7 @@
     <PackageVersion Include="Meilisearch" Version="0.16.0" />
 
     <!-- Storage -->
-    <PackageVersion Include="AWSSDK.S3" Version="3.7.410.2" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.0.18.8" />
 
     <!-- JSON (pin to fix transitive vulnerability) -->
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
