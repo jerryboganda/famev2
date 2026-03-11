@@ -31,6 +31,7 @@ services:
         max-file: "3"
 
   api:
+    env_file: .env
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
     deploy:
@@ -44,7 +45,7 @@ services:
         max-size: "20m"
         max-file: "5"
 
-  db:
+  postgres:
     deploy:
       resources:
         limits:
@@ -67,6 +68,8 @@ services:
           memory: 512M
 
   meilisearch:
+    environment:
+      MEILI_ENV: production
     deploy:
       resources:
         limits:

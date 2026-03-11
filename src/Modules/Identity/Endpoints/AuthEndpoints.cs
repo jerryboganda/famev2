@@ -46,6 +46,18 @@ public static class AuthEndpoints
             .WithName("GetCurrentUser")
             .Produces<UserDto>();
 
+        group.MapPost("/forgot-password", ForgotPassword)
+            .AllowAnonymous()
+            .WithName("ForgotPassword")
+            .Produces<MessageResponse>()
+            .ProducesValidationProblem();
+
+        group.MapPost("/reset-password", ResetPassword)
+            .AllowAnonymous()
+            .WithName("ResetPassword")
+            .Produces<MessageResponse>()
+            .ProducesValidationProblem();
+
         return app;
     }
 
@@ -140,5 +152,35 @@ public static class AuthEndpoints
         return Results.Ok(new UserDto(
             user.Id, user.Email!, user.FirstName, user.LastName,
             user.FullName, user.AvatarUrl, roles, user.IsOnboarded));
+    }
+
+    private static async Task<IResult> ForgotPassword(
+        ForgotPasswordRequest request,
+        IMediator mediator,
+        IValidator<ForgotPasswordRequest> validator)
+    {
+        var validation = await validator.ValidateAsync(request);
+        if (!validation.IsValid)
+            return Results.ValidationProblem(validation.ToDictionary());
+
+        var result = await mediator.Send(new ForgotPasswordCommand(request));
+        return result.Match(
+            success => Results.Ok(success),
+            error => Results.BadRequest(new { error.Code, error.Message }));
+    }
+
+    private static async Task<IResult> ResetPassword(
+        ResetPasswordRequest request,
+        IMediator mediator,
+        IValidator<ResetPasswordRequest> validator)
+    {
+        var validation = await validator.ValidateAsync(request);
+        if (!validation.IsValid)
+            return Results.ValidationProblem(validation.ToDictionary());
+
+        var result = await mediator.Send(new ResetPasswordCommand(request));
+        return result.Match(
+            success => Results.Ok(success),
+            error => Results.BadRequest(new { error.Code, error.Message }));
     }
 }

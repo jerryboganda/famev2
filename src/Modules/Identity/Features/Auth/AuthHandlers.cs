@@ -268,6 +268,108 @@ public sealed class RefreshTokenHandler : IRequestHandler<RefreshTokenCommand, R
 }
 
 // ═════════════════════════════════════════════════════════════
+// FORGOT PASSWORD
+// ═════════════════════════════════════════════════════════════
+
+public sealed record ForgotPasswordCommand(ForgotPasswordRequest Request)
+    : IRequest<Result<MessageResponse>>;
+
+public sealed class ForgotPasswordHandler : IRequestHandler<ForgotPasswordCommand, Result<MessageResponse>>
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly global::FAME.Infrastructure.Email.IEmailService _emailService;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<ForgotPasswordHandler> _logger;
+
+    public ForgotPasswordHandler(
+        UserManager<ApplicationUser> userManager,
+        global::FAME.Infrastructure.Email.IEmailService emailService,
+        IConfiguration configuration,
+        ILogger<ForgotPasswordHandler> logger)
+    {
+        _userManager = userManager;
+        _emailService = emailService;
+        _configuration = configuration;
+        _logger = logger;
+    }
+
+    public async Task<Result<MessageResponse>> Handle(
+        ForgotPasswordCommand command, CancellationToken cancellationToken)
+    {
+        // Always return success to prevent email enumeration
+        var user = await _userManager.FindByEmailAsync(command.Request.Email);
+        if (user is null || !user.IsActive)
+        {
+            _logger.LogForgotPasswordNoUser(command.Request.Email);
+            return new MessageResponse("If an account with that email exists, a reset link has been sent.");
+        }
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var frontendUrl = _configuration["FrontendUrl"] ?? "https://app.firstaidmadeeasy.com.pk";
+        var resetLink = $"{frontendUrl}/reset-password?email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(token)}";
+
+        await _emailService.SendAsync(new global::FAME.Infrastructure.Email.EmailMessage
+        {
+            ToEmail = user.Email!,
+            ToName = user.FullName,
+            Subject = "Reset Your FAME Password",
+            HtmlBody = $"""
+                <h2>Password Reset</h2>
+                <p>Hi {user.FirstName},</p>
+                <p>You requested a password reset. Click the link below to set a new password:</p>
+                <p><a href="{resetLink}">Reset Password</a></p>
+                <p>This link expires in 24 hours. If you did not request this, please ignore this email.</p>
+                """
+        }, cancellationToken);
+
+        _logger.LogPasswordResetRequested(user.Email!, user.Id);
+        return new MessageResponse("If an account with that email exists, a reset link has been sent.");
+    }
+}
+
+// ═════════════════════════════════════════════════════════════
+// RESET PASSWORD
+// ═════════════════════════════════════════════════════════════
+
+public sealed record ResetPasswordCommand(ResetPasswordRequest Request)
+    : IRequest<Result<MessageResponse>>;
+
+public sealed class ResetPasswordHandler : IRequestHandler<ResetPasswordCommand, Result<MessageResponse>>
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ILogger<ResetPasswordHandler> _logger;
+
+    public ResetPasswordHandler(
+        UserManager<ApplicationUser> userManager,
+        ILogger<ResetPasswordHandler> logger)
+    {
+        _userManager = userManager;
+        _logger = logger;
+    }
+
+    public async Task<Result<MessageResponse>> Handle(
+        ResetPasswordCommand command, CancellationToken cancellationToken)
+    {
+        var req = command.Request;
+        var user = await _userManager.FindByEmailAsync(req.Email);
+        if (user is null)
+        {
+            return Error.Validation("Invalid or expired reset token.");
+        }
+
+        var result = await _userManager.ResetPasswordAsync(user, req.Token, req.NewPassword);
+        if (!result.Succeeded)
+        {
+            var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+            return Error.Validation(errors);
+        }
+
+        _logger.LogPasswordReset(user.Email!, user.Id);
+        return new MessageResponse("Password has been reset successfully. You can now log in with your new password.");
+    }
+}
+
+// ═════════════════════════════════════════════════════════════
 // High-performance log messages
 // ═════════════════════════════════════════════════════════════
 
@@ -281,4 +383,13 @@ internal static partial class AuthLogMessages
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "User locked out: {Email} (ID: {UserId})")]
     public static partial void LogUserLockedOut(this ILogger logger, string email, Guid userId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Password reset requested: {Email} (ID: {UserId})")]
+    public static partial void LogPasswordResetRequested(this ILogger logger, string email, Guid userId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Forgot password for non-existent email: {Email}")]
+    public static partial void LogForgotPasswordNoUser(this ILogger logger, string email);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Password reset completed: {Email} (ID: {UserId})")]
+    public static partial void LogPasswordReset(this ILogger logger, string email, Guid userId);
 }

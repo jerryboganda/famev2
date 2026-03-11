@@ -228,6 +228,11 @@ public sealed record SubmitAnswerRequest(
     Guid? SelectedOptionId,
     int TimeSpentSeconds = 0);
 
+/// <summary>Feedback returned after submitting an answer.</summary>
+public sealed record AnswerFeedbackDto(
+    bool IsCorrect,
+    Guid? CorrectOptionId);
+
 /// <summary>Request to submit the entire exam attempt.</summary>
 public sealed record SubmitAttemptRequest(
     List<SubmitAnswerRequest>? Answers = null);
@@ -251,5 +256,17 @@ public sealed record ExamSessionDto(
     int? TimeLimitMinutes,
     DateTimeOffset StartedAt,
     IReadOnlyList<ExamQuestionDto> Questions);
+
+/// <summary>
+/// Session resume payload including previously submitted answers.
+/// </summary>
+public sealed record ResumeSessionDto(
+    ExamSessionDto Session,
+    IReadOnlyList<PreviousAnswerDto> PreviousAnswers);
+
+public sealed record PreviousAnswerDto(
+    Guid QuestionId,
+    Guid? SelectedOptionId,
+    bool IsFlagged);
 
 public sealed record MessageResponse(string Message);

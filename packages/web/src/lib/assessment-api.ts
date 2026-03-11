@@ -134,6 +134,19 @@ export interface AnswerOption {
   isCorrect: boolean;
 }
 
+// ─── Resume Session ─────────────────────────────────────────
+
+export interface PreviousAnswer {
+  questionId: string;
+  selectedOptionId: string | null;
+  isFlagged: boolean;
+}
+
+export interface ResumeSession {
+  session: ExamSession;
+  previousAnswers: PreviousAnswer[];
+}
+
 // ─── Paged List ─────────────────────────────────────────────
 
 export interface PagedList<T> {
@@ -180,7 +193,7 @@ export const assessmentApi = {
     apiClient.post<ExamSession>("/api/exam-attempts/start", { examId }),
 
   submitAnswer: (attemptId: string, questionId: string, selectedOptionId: string) =>
-    apiClient.post<{ isCorrect: boolean; correctOptionId: string }>(
+    apiClient.post<{ isCorrect: boolean; correctOptionId: string | null }>(
       `/api/exam-attempts/${attemptId}/answer`,
       { questionId, selectedOptionId }
     ),
@@ -190,6 +203,9 @@ export const assessmentApi = {
 
   getAttempt: (attemptId: string) =>
     apiClient.get<AttemptDetail>(`/api/exam-attempts/${attemptId}`),
+
+  resumeAttempt: (attemptId: string) =>
+    apiClient.get<ResumeSession>(`/api/exam-attempts/${attemptId}/resume`),
 
   listMyAttempts: () =>
     apiClient.get<AttemptListItem[]>("/api/exam-attempts/my"),

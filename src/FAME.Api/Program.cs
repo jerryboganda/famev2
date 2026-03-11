@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using FAME.Api;
 using FAME.Api.Hubs;
 using FAME.Api.Services;
@@ -21,6 +22,7 @@ using FAME.Modules.Identity;
 using FAME.Modules.Payment;
 using FAME.SharedKernel.Extensions;
 using Hangfire;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -106,14 +108,57 @@ try
     {
         options.AddPolicy("FrontendPolicy", policy =>
         {
-            var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>()
-                ?? ["http://localhost:3000"];
+            var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>();
+            if (origins is null || origins.Length == 0)
+            {
+                throw new InvalidOperationException(
+                    "Cors:Origins must be configured. Add allowed origins to appsettings or environment variables.");
+            }
 
             policy.WithOrigins(origins)
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();
         });
+    });
+
+    // --- Rate Limiting ---
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+        // Auth endpoints: 5 requests per minute per IP (brute-force protection)
+        options.AddPolicy("auth", context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+
+        // Payment webhooks: 30 requests per minute per IP
+        options.AddPolicy("webhooks", context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+
+        // General API: 100 requests per minute per IP
+        options.AddPolicy("api", context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 100,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 2
+                }));
     });
 
     // --- Health Checks ---
@@ -135,8 +180,14 @@ try
         app.UseSwaggerUI();
     }
 
-    // Correlation ID — must be early in pipeline
+    // Security headers — must be early in pipeline
+    app.UseMiddleware<SecurityHeadersMiddleware>();
+
+    // Correlation ID
     app.UseMiddleware<CorrelationIdMiddleware>();
+
+    // Rate limiting
+    app.UseRateLimiter();
 
     app.UseSerilogRequestLogging(options =>
     {

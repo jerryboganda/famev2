@@ -24,7 +24,7 @@ public static class AttemptEndpoints
 
         group.MapPost("/{attemptId:guid}/answer", SubmitAnswer)
             .WithName("SubmitAnswer")
-            .Produces(StatusCodes.Status204NoContent);
+            .Produces<AnswerFeedbackDto>();
 
         group.MapPost("/{attemptId:guid}/submit", SubmitAttempt)
             .WithName("SubmitAttempt")
@@ -33,6 +33,11 @@ public static class AttemptEndpoints
         group.MapGet("/{attemptId:guid}", GetAttempt)
             .WithName("GetAttempt")
             .Produces<AttemptDetailDto>()
+            .Produces(StatusCodes.Status404NotFound);
+
+        group.MapGet("/{attemptId:guid}/resume", ResumeAttempt)
+            .WithName("ResumeAttempt")
+            .Produces<ResumeSessionDto>()
             .Produces(StatusCodes.Status404NotFound);
 
         group.MapGet("/my", ListMyAttempts)
@@ -78,7 +83,7 @@ public static class AttemptEndpoints
             return Results.Problem("User not authenticated.", statusCode: 401);
 
         var result = await mediator.Send(new SubmitAnswerCommand(attemptId, request, studentId.Value));
-        return result.IsSuccess ? Results.NoContent() : QuestionBankEndpoints.MapError(result.Error);
+        return result.IsSuccess ? Results.Ok(result.Value) : QuestionBankEndpoints.MapError(result.Error);
     }
 
     private static async Task<IResult> SubmitAttempt(
@@ -100,6 +105,19 @@ public static class AttemptEndpoints
         IMediator mediator)
     {
         var result = await mediator.Send(new GetAttemptQuery(attemptId));
+        return result.IsSuccess ? Results.Ok(result.Value) : QuestionBankEndpoints.MapError(result.Error);
+    }
+
+    private static async Task<IResult> ResumeAttempt(
+        Guid attemptId,
+        HttpContext httpContext,
+        IMediator mediator)
+    {
+        var studentId = GetUserId(httpContext);
+        if (studentId is null)
+            return Results.Problem("User not authenticated.", statusCode: 401);
+
+        var result = await mediator.Send(new ResumeAttemptQuery(attemptId, studentId.Value));
         return result.IsSuccess ? Results.Ok(result.Value) : QuestionBankEndpoints.MapError(result.Error);
     }
 

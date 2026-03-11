@@ -119,8 +119,8 @@ namespace FAME.Infrastructure.Persistence.Migrations
                     b.Property<string>("V1PasswordHash")
                         .HasColumnType("text");
 
-                    b.Property<int?>("V1UserId")
-                        .HasColumnType("integer");
+                    b.Property<string>("V1UserId")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 

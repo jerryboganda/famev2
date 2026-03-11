@@ -7,6 +7,7 @@ import {
   assessmentApi,
   type ExamSession,
   type ExamSessionQuestion,
+  type PreviousAnswer,
 } from "@/lib/assessment-api";
 
 interface AnswerState {
@@ -33,29 +34,40 @@ export default function TakeExamPage() {
   useEffect(() => {
     if (!params.attemptId) return;
 
-    // The session data is stored in sessionStorage from the start flow
     const cached = sessionStorage.getItem(`exam_session_${params.attemptId}`);
     if (cached) {
       const data = JSON.parse(cached) as ExamSession;
       initSession(data);
     } else {
-      // If no cached session, try to start fresh — this handles page refresh
-      // by fetching attempt details. For now, show error.
-      setError("Exam session not found. Please start the exam again.");
-      setIsLoading(false);
+      // Session lost (page refresh) — recover from server
+      assessmentApi
+        .resumeAttempt(params.attemptId)
+        .then((resume) => {
+          // Cache the recovered session
+          sessionStorage.setItem(
+            `exam_session_${params.attemptId}`,
+            JSON.stringify(resume.session),
+          );
+          initSession(resume.session, resume.previousAnswers);
+        })
+        .catch(() => {
+          setError("Exam session not found. Please start the exam again.");
+          setIsLoading(false);
+        });
     }
   }, [params.attemptId]);
 
-  const initSession = (data: ExamSession) => {
+  const initSession = (data: ExamSession, previousAnswers?: PreviousAnswer[]) => {
     setSession(data);
 
     // Initialize answer state for each question
     const initialAnswers: Record<string, AnswerState> = {};
     for (const q of data.questions) {
+      const prev = previousAnswers?.find((a) => a.questionId === q.questionId);
       initialAnswers[q.questionId] = {
-        selectedOptionId: null,
-        isFlagged: false,
-        isSubmitted: false,
+        selectedOptionId: prev?.selectedOptionId ?? null,
+        isFlagged: prev?.isFlagged ?? false,
+        isSubmitted: !!prev?.selectedOptionId,
       };
     }
     setAnswers(initialAnswers);

@@ -3,14 +3,13 @@ import type { NextRequest } from "next/server";
 
 /**
  * Route protection middleware.
- * - /admin/* → requires fame_access_token + admin/superadmin role (checked client-side)
- * - /ambassador/* → requires fame_access_token
- * - /dashboard/*, /courses (student), /exams (student), /profile → requires fame_access_token
+ * - /admin/* → requires fame_authenticated cookie + admin role check (client-side)
+ * - /ambassador/* → requires fame_authenticated cookie
+ * - /dashboard/*, /courses, /exams, /profile → requires fame_authenticated cookie
  * - /login, /register → redirect to /dashboard if already authenticated
  *
- * Note: Role checks are done client-side since JWT is stored in localStorage.
- * This middleware only checks cookie-based token presence for SSR route protection.
- * The actual token is in localStorage and validated client-side.
+ * Cookie-based presence check for SSR route protection.
+ * JWT validation happens server-side in the API.
  */
 
 const protectedPaths = [
@@ -41,7 +40,7 @@ function isAuthPath(pathname: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Check for auth token in cookie (synced from localStorage via client)
+  // Check for auth token in cookie (synced from localStorage via auth-store)
   const hasToken = request.cookies.has("fame_authenticated");
 
   // Redirect unauthenticated users away from protected routes
@@ -58,6 +57,7 @@ export function middleware(request: NextRequest) {
 
   // Add security headers to all responses
   const response = NextResponse.next();
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
 
   response.headers.set("X-DNS-Prefetch-Control", "on");
   response.headers.set("X-Content-Type-Options", "nosniff");
@@ -69,7 +69,7 @@ export function middleware(request: NextRequest) {
     "Content-Security-Policy",
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com",
+      `script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com https://www.google-analytics.com`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https: http:",
@@ -80,6 +80,8 @@ export function middleware(request: NextRequest) {
       "form-action 'self'",
     ].join("; ")
   );
+  response.headers.set("X-CSP-Nonce", nonce);
+
   return response;
 }
 

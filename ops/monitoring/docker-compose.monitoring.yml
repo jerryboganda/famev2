@@ -1,0 +1,65 @@
+# ==============================================
+# FAME v2 — Monitoring Stack (Docker Compose)
+# ==============================================
+# Usage: docker compose -f ops/monitoring/docker-compose.monitoring.yml up -d
+# Runs alongside the main application stack.
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.4.0
+    container_name: fame-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    networks:
+      - fame-monitoring
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    container_name: fame-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-fame_grafana_2026}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - fame-monitoring
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: fame-node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+    networks:
+      - fame-monitoring
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  fame-monitoring:
+    name: fame-monitoring
+    external: false

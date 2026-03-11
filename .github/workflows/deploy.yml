@@ -67,7 +67,8 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             cd /opt/fame-v2
-            docker compose pull
-            docker compose up -d --remove-orphans
-            docker compose exec api dotnet FAME.Api.dll -- --migrate
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --remove-orphans
+            # Wait for API to be healthy before running migrations
+            docker compose exec -T api wget --tries=5 --waitretry=3 --spider http://localhost:8080/health || true
             echo "Deployed $(date)"

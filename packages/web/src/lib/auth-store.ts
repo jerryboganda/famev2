@@ -39,6 +39,20 @@ export interface LoginData {
   password: string;
 }
 
+// ─── Helpers ────────────────────────────────────────────────
+
+/** Sync a `fame_authenticated` cookie so Next.js middleware can detect login state. */
+function syncAuthCookie(loggedIn: boolean) {
+  if (typeof document === "undefined") return;
+  if (loggedIn) {
+    // SameSite=Lax, Secure in production, 7-day max-age (matches refresh token)
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `fame_authenticated=1; path=/; max-age=604800; SameSite=Lax${secure}`;
+  } else {
+    document.cookie = "fame_authenticated=; path=/; max-age=0";
+  }
+}
+
 // ─── Store ──────────────────────────────────────────────────
 
 interface AuthState {
@@ -69,6 +83,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const res = await apiClient.post<AuthResponse>("/api/auth/register", data);
       localStorage.setItem("fame_access_token", res.accessToken);
       localStorage.setItem("fame_refresh_token", res.refreshToken);
+      syncAuthCookie(true);
       set({
         user: res.user,
         accessToken: res.accessToken,
@@ -89,6 +104,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const res = await apiClient.post<AuthResponse>("/api/auth/login", data);
       localStorage.setItem("fame_access_token", res.accessToken);
       localStorage.setItem("fame_refresh_token", res.refreshToken);
+      syncAuthCookie(true);
       set({
         user: res.user,
         accessToken: res.accessToken,
@@ -106,6 +122,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: () => {
     localStorage.removeItem("fame_access_token");
     localStorage.removeItem("fame_refresh_token");
+    syncAuthCookie(false);
     set({ user: null, accessToken: null, refreshToken: null });
   },
 
@@ -120,6 +137,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
       localStorage.setItem("fame_access_token", res.accessToken);
       localStorage.setItem("fame_refresh_token", res.refreshToken);
+      syncAuthCookie(true);
       set({
         user: res.user,
         accessToken: res.accessToken,

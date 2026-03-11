@@ -72,7 +72,7 @@ internal sealed class StartExamAttemptHandler(ApplicationDbContext db)
         return BuildSession(exam, attempt.Id, attempt.StartedAt);
     }
 
-    private static ExamSessionDto BuildSession(Exam exam, Guid attemptId, DateTimeOffset startedAt)
+    internal static ExamSessionDto BuildSession(Exam exam, Guid attemptId, DateTimeOffset startedAt)
     {
         var questions = exam.ExamQuestions
             .Select(eq => new ExamQuestionDto(
@@ -110,31 +110,33 @@ internal sealed class StartExamAttemptHandler(ApplicationDbContext db)
 // ── Submit Answer ───────────────────────────────────────────────
 
 public sealed record SubmitAnswerCommand(Guid AttemptId, SubmitAnswerRequest Request, Guid StudentId)
-    : IRequest<Result>;
+    : IRequest<Result<AnswerFeedbackDto>>;
 
 internal sealed class SubmitAnswerHandler(ApplicationDbContext db)
-    : IRequestHandler<SubmitAnswerCommand, Result>
+    : IRequestHandler<SubmitAnswerCommand, Result<AnswerFeedbackDto>>
 {
-    public async Task<Result> Handle(
+    public async Task<Result<AnswerFeedbackDto>> Handle(
         SubmitAnswerCommand command, CancellationToken cancellationToken)
     {
         var attempt = await db.Set<ExamAttempt>()
             .Include(a => a.Answers)
+            .Include(a => a.Exam)
             .FirstOrDefaultAsync(a => a.Id == command.AttemptId, cancellationToken);
 
         if (attempt is null)
-            return Result.Failure(Error.NotFound("ExamAttempt", command.AttemptId));
+            return Result<AnswerFeedbackDto>.Failure(Error.NotFound("ExamAttempt", command.AttemptId));
 
         if (attempt.StudentId != command.StudentId)
-            return Result.Failure(Error.Forbidden("You can only submit answers for your own attempt."));
+            return Result<AnswerFeedbackDto>.Failure(Error.Forbidden("You can only submit answers for your own attempt."));
 
         if (attempt.Status != AttemptStatus.InProgress)
-            return Result.Failure(Error.Validation("This attempt has already been submitted."));
+            return Result<AnswerFeedbackDto>.Failure(Error.Validation("This attempt has already been submitted."));
 
         var req = command.Request;
 
         // Verify the selected option is correct
         bool isCorrect = false;
+        Guid? correctOptionId = null;
         if (req.SelectedOptionId.HasValue)
         {
             var option = await db.Set<QuestionOption>()
@@ -142,15 +144,26 @@ internal sealed class SubmitAnswerHandler(ApplicationDbContext db)
                 .FirstOrDefaultAsync(o => o.Id == req.SelectedOptionId.Value, cancellationToken);
 
             if (option is null)
-                return Result.Failure(Error.NotFound("QuestionOption", req.SelectedOptionId.Value));
+                return Result<AnswerFeedbackDto>.Failure(Error.NotFound("QuestionOption", req.SelectedOptionId.Value));
 
             isCorrect = option.IsCorrect;
+        }
+
+        // Only reveal correct answer if exam allows it (study mode)
+        if (attempt.Exam.ShowAnswersAfterSubmission)
+        {
+            var correct = await db.Set<QuestionOption>()
+                .AsNoTracking()
+                .Where(o => o.QuestionId == req.QuestionId && o.IsCorrect)
+                .Select(o => o.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+            correctOptionId = correct == Guid.Empty ? null : correct;
         }
 
         attempt.RecordAnswer(req.QuestionId, req.SelectedOptionId, isCorrect, req.TimeSpentSeconds);
         await db.SaveChangesAsync(cancellationToken);
 
-        return Result.Success();
+        return new AnswerFeedbackDto(isCorrect, correctOptionId);
     }
 }
 
@@ -294,5 +307,50 @@ internal sealed class ListMyAttemptsHandler(ApplicationDbContext db)
                 a.Status.ToString(),
                 a.AttemptNumber))
             .ToListAsync(cancellationToken);
+    }
+}
+
+// ── Resume In-Progress Attempt ──────────────────────────────────
+
+public sealed record ResumeAttemptQuery(Guid AttemptId, Guid StudentId)
+    : IRequest<Result<ResumeSessionDto>>;
+
+internal sealed class ResumeAttemptHandler(ApplicationDbContext db)
+    : IRequestHandler<ResumeAttemptQuery, Result<ResumeSessionDto>>
+{
+    public async Task<Result<ResumeSessionDto>> Handle(
+        ResumeAttemptQuery request, CancellationToken cancellationToken)
+    {
+        var attempt = await db.Set<ExamAttempt>()
+            .AsNoTracking()
+            .Include(a => a.Answers)
+            .FirstOrDefaultAsync(a => a.Id == request.AttemptId, cancellationToken);
+
+        if (attempt is null)
+            return Result<ResumeSessionDto>.Failure(Error.NotFound("ExamAttempt", request.AttemptId));
+
+        if (attempt.StudentId != request.StudentId)
+            return Result<ResumeSessionDto>.Failure(Error.Forbidden());
+
+        if (attempt.Status != AttemptStatus.InProgress)
+            return Result<ResumeSessionDto>.Failure(Error.Validation("This attempt is no longer in progress."));
+
+        var exam = await db.Set<Exam>()
+            .AsNoTracking()
+            .Include(e => e.ExamQuestions.OrderBy(eq => eq.SortOrder))
+                .ThenInclude(eq => eq.Question)
+                    .ThenInclude(q => q.Options.OrderBy(o => o.SortOrder))
+            .FirstOrDefaultAsync(e => e.Id == attempt.ExamId, cancellationToken);
+
+        if (exam is null)
+            return Result<ResumeSessionDto>.Failure(Error.NotFound("Exam", attempt.ExamId));
+
+        var session = StartExamAttemptHandler.BuildSession(exam, attempt.Id, attempt.StartedAt);
+
+        var previousAnswers = attempt.Answers
+            .Select(a => new PreviousAnswerDto(a.QuestionId, a.SelectedOptionId, a.IsFlagged))
+            .ToList();
+
+        return new ResumeSessionDto(session, previousAnswers);
     }
 }

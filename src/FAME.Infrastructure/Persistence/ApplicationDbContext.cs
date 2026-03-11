@@ -100,8 +100,8 @@ public class ApplicationUser : IdentityUser<Guid>
 
     public bool IsActive { get; set; } = true;
 
-    /// <summary>V1 user ID for migration mapping. Null for V2-native users.</summary>
-    public int? V1UserId { get; set; }
+    /// <summary>V1 user ID (GUID string) for migration mapping. Null for V2-native users.</summary>
+    public string? V1UserId { get; set; }
 
     /// <summary>V1 password hash for dual-hash migration. Cleared after first V2 login.</summary>
     public string? V1PasswordHash { get; set; }
