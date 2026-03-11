@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useAuthStore } from "@/lib/auth-store";
 import { useUpdateProfile, useChangePassword, useUploadAvatar } from "@/hooks/use-profile";
@@ -149,9 +150,9 @@ export default function ProfilePage() {
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <h3 className="mb-4 text-lg font-semibold text-gray-900">Profile Photo</h3>
             <div className="flex items-start gap-6">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-teal-100 text-2xl font-bold text-teal-700 overflow-hidden">
+              <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-teal-100 text-2xl font-bold text-teal-700 overflow-hidden">
                 {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
+                  <Image src={user.avatarUrl} alt="Avatar" fill className="object-cover" unoptimized />
                 ) : (
                   <>{user.firstName?.[0]}{user.lastName?.[0]}</>
                 )}

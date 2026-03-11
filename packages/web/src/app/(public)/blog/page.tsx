@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState, useMemo } from "react";
 import { useBlogPosts } from "@/hooks/use-content";
@@ -153,10 +154,12 @@ export default function BlogPage() {
               {/* Image */}
               <div className="relative h-48 bg-gradient-to-br from-teal-50 to-teal-100">
                 {post.featuredImageUrl ? (
-                  <img
+                  <Image
                     src={post.featuredImageUrl}
                     alt={post.title}
-                    className="h-full w-full object-cover"
+                    fill
+                    className="object-cover"
+                    unoptimized
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center">

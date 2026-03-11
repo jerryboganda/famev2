@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -43,7 +44,6 @@ export default function TakeExamPage() {
       setError("Exam session not found. Please start the exam again.");
       setIsLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.attemptId]);
 
   const initSession = (data: ExamSession) => {
@@ -251,10 +251,13 @@ export default function TakeExamPage() {
             {/* Image */}
             {currentQuestion.imageUrl && (
               <div className="mb-6">
-                <img
+                <Image
                   src={currentQuestion.imageUrl}
                   alt="Question image"
+                  width={600}
+                  height={256}
                   className="max-h-64 rounded-lg border border-gray-200"
+                  unoptimized
                 />
               </div>
             )}

@@ -42,17 +42,30 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  return NextResponse.next();
+  // Add security headers to all responses
+  const response = NextResponse.next();
+
+  response.headers.set("X-DNS-Prefetch-Control", "on");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+
+  // Prevent clickjacking — allow same-origin framing only
+  response.headers.set("X-Frame-Options", "SAMEORIGIN");
+
+  return response;
 }
 
 export const config = {
   matcher: [
-    "/dashboard/:path*",
-    "/admin/:path*",
-    "/ambassador/:path*",
-    "/profile/:path*",
-    "/login",
-    "/register",
-    "/forgot-password",
+    /*
+     * Match all routes except:
+     * - _next/static (static files)
+     * - _next/image (image optimization)
+     * - favicon.ico, favicon.svg (favicons)
+     * - public file extensions (svg, png, jpg, etc.)
+     */
+    "/((?!_next/static|_next/image|favicon\\.ico|favicon\\.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
+

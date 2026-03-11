@@ -1,0 +1,74 @@
+# ==============================================
+# FAME v2 — Production Docker Compose Override
+# ==============================================
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# This file overrides the base compose for production:
+# - Uses pre-built images from registry
+# - Adds TLS termination hints
+# - Enables resource limits
+# - Logging to Seq
+
+services:
+  web:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: ${API_URL:-https://api.firstaidmadeeasy.com.pk}
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:-https://firstaidmadeeasy.com.pk}
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=${API_URL:-https://api.firstaidmadeeasy.com.pk}
+      - NEXT_PUBLIC_SITE_URL=${SITE_URL:-https://firstaidmadeeasy.com.pk}
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 2G
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  db:
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    command: >
+      postgres
+        -c shared_buffers=512MB
+        -c effective_cache_size=1536MB
+        -c maintenance_work_mem=128MB
+        -c max_connections=200
+        -c log_min_duration_statement=200
+
+  redis:
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  meilisearch:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G

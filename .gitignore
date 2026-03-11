@@ -76,3 +76,4 @@ seq-data/
 *.tmp
 *.log
 build_output.txt
+packages/web/build_w25.txt

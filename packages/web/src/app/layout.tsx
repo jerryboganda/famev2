@@ -3,6 +3,7 @@ import "@/styles/globals.css";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
+import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: {
@@ -22,14 +23,37 @@ export const metadata: Metadata = {
     "First Aid Made Easy",
   ],
   authors: [{ name: "First Aid Made Easy" }],
+  creator: "First Aid Made Easy",
+  publisher: "First Aid Made Easy",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://firstaidmadeeasy.com.pk"
+  ),
+  icons: {
+    icon: "/favicon.svg",
+    apple: "/icons/icon-192.png",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://firstaidmadeeasy.com.pk",
+    url: "/",
     siteName: "FAME — First Aid Made Easy",
     title: "FAME — First Aid Made Easy",
     description:
+      "Pakistan's leading medical exam preparation platform with 77,000+ MCQs across 13+ exam tracks.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FAME — First Aid Made Easy",
+    description:
       "Pakistan's leading medical exam preparation platform with 77,000+ MCQs.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
+  alternates: {
+    canonical: "/",
   },
 };
 
@@ -45,6 +69,7 @@ export default function RootLayout({
           <ErrorBoundary>
             <AuthProvider>{children}</AuthProvider>
           </ErrorBoundary>
+          <Toaster />
         </QueryProvider>
       </body>
     </html>

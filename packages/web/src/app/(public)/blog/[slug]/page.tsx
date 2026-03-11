@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useBlogPost } from "@/hooks/use-content";
@@ -137,10 +138,13 @@ export default function BlogPostPage() {
       {/* Featured Image */}
       {post.featuredImageUrl && (
         <div className="mt-8 overflow-hidden rounded-xl">
-          <img
+          <Image
             src={post.featuredImageUrl}
             alt={post.title}
+            width={1200}
+            height={630}
             className="h-auto w-full object-cover"
+            unoptimized
           />
         </div>
       )}

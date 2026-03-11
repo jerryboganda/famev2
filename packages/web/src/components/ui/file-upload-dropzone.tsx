@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -105,10 +106,13 @@ export function FileUploadDropzone({
         onDrop={handleDrop}
       >
         {preview ? (
-          <img
+          <Image
             src={preview}
             alt="Preview"
+            width={80}
+            height={80}
             className="mb-3 h-20 w-20 rounded-full object-cover"
+            unoptimized
           />
         ) : (
           <svg
