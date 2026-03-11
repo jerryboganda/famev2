@@ -42,15 +42,50 @@ export interface VerifyCertificateResult {
   message: string;
 }
 
+// ─── Request Types ─────────────────────────────────────────
+
+export interface CreateTemplateRequest {
+  name: string;
+  templateHtml: string;
+  description?: string;
+  backgroundImageUrl?: string;
+  examTrackId?: string;
+}
+
+export interface UpdateTemplateRequest {
+  name: string;
+  templateHtml: string;
+  description?: string;
+  backgroundImageUrl?: string;
+  examTrackId?: string;
+}
+
 // ─── API ────────────────────────────────────────────────────
 
 export const certificateApi = {
   // ── Templates (Admin) ──
-  listTemplates: () =>
-    apiClient.get<CertificateTemplate[]>("/api/certificates/templates"),
+  listTemplates: (includeInactive = true) =>
+    apiClient.get<CertificateTemplate[]>(
+      `/api/certificate-templates?includeInactive=${includeInactive}`
+    ),
 
   getTemplate: (id: string) =>
-    apiClient.get<CertificateTemplate>(`/api/certificates/templates/${id}`),
+    apiClient.get<CertificateTemplate>(`/api/certificate-templates/${id}`),
+
+  createTemplate: (data: CreateTemplateRequest) =>
+    apiClient.post<CertificateTemplate>("/api/certificate-templates", data),
+
+  updateTemplate: (id: string, data: UpdateTemplateRequest) =>
+    apiClient.put<void>(`/api/certificate-templates/${id}`, data),
+
+  activateTemplate: (id: string) =>
+    apiClient.post<void>(`/api/certificate-templates/${id}/activate`, {}),
+
+  deactivateTemplate: (id: string) =>
+    apiClient.post<void>(`/api/certificate-templates/${id}/deactivate`, {}),
+
+  deleteTemplate: (id: string) =>
+    apiClient.delete<void>(`/api/certificate-templates/${id}`),
 
   // ── Certificates ──
   listCertificates: () =>
